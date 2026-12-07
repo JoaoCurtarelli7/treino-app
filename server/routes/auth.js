@@ -28,7 +28,9 @@ const authRateLimit = { rateLimit: { max: 10, timeWindow: '1 minute' } };
 const emailRateLimit = { rateLimit: { max: 5, timeWindow: '1 minute' } };
 
 const normalizeEmail = value => value.trim().toLowerCase();
-export const publicUser = user => ({ id: user.id, name: user.name, email: user.email });
+export const publicUser = user => ({
+  id: user.id, name: user.name, email: user.email, isTrainer: user.isTrainer, inviteCode: user.inviteCode,
+});
 
 export default async function authRoutes(app) {
   app.post('/register', { schema: registerSchema, config: authRateLimit }, async (request, reply) => {

@@ -8,6 +8,8 @@ import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import accountRoutes from './routes/account.js';
 import telemetryRoutes from './routes/telemetry.js';
+import coachRoutes from './routes/coach.js';
+import coachingRoutes from './routes/coaching.js';
 
 export function buildApp({ mailer = createMailer(), ...options } = {}) {
   const app = Fastify({ logger: true, trustProxy: true, ...options });
@@ -15,6 +17,7 @@ export function buildApp({ mailer = createMailer(), ...options } = {}) {
   app.decorate('db', getDb());
   app.decorate('mailer', mailer);
   app.decorateRequest('user', null);
+  app.decorateRequest('coaching', null);
   app.decorate('requireAuth', async (request, reply) => {
     const session = await readSession(app.db, request, reply);
     if (!session) return reply.code(401).send({ error: 'unauthenticated' });
@@ -37,6 +40,8 @@ export function buildApp({ mailer = createMailer(), ...options } = {}) {
     api.register(dataRoutes, { prefix: '/data' });
     api.register(accountRoutes, { prefix: '/account' });
     api.register(telemetryRoutes);
+    api.register(coachRoutes, { prefix: '/coach' });
+    api.register(coachingRoutes, { prefix: '/coaching' });
   }, { prefix: '/api' });
 
   return app;

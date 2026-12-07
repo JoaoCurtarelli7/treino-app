@@ -5,6 +5,7 @@ export const ui = {
   sessionId: null,
   progressMode: 'overview',
   editingWorkoutId: null,
+  studentId: null,
 };
 
 let renderer = () => {};

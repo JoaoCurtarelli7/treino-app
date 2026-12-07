@@ -12,6 +12,7 @@ import { renderWorkoutListPanel } from './workouts.js';
 import { activeProfile } from '../core/profiles.js';
 import { profileInitial } from './profiles.js';
 import { renderAccountPanel } from './account.js';
+import { renderCoachingPanels } from './coaching-panel.js';
 
 const offlinePhotos = { status: null, downloading: false };
 
@@ -32,6 +33,7 @@ export function renderSettings() {
       </div>
     </div>
     ${renderAccountPanel()}
+    ${renderCoachingPanels()}
     ${renderWorkoutListPanel()}
     <div class="panel">
       <h2>Fotos offline</h2>

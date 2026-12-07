@@ -15,6 +15,8 @@ export function workoutTag(workoutId) {
 }
 
 export const getWorkoutItems = workoutId => getWorkout(workoutId)?.items ?? [];
+// Workouts sent by a trainer are read-only for the student; changes come from the trainer.
+export const isEditableWorkout = workoutId => !getWorkout(workoutId)?.coached;
 export const isInWorkout = (workoutId, exerciseId) => getWorkoutItems(workoutId).some(item => item.exerciseId === exerciseId);
 
 export function setWorkoutItems(workoutId, items) {

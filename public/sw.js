@@ -1,6 +1,6 @@
 // App shell: network-first so every deploy shows up immediately, cache as offline fallback.
 // Photos: cache-first in a separate cache that app updates never wipe.
-const SHELL_CACHE = 'treino-shell-v11';
+const SHELL_CACHE = 'treino-shell-v12';
 const IMAGE_CACHE = 'treino-images-v1';
 const APP_SHELL = [
   "./",
@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./js/core/api.js",
   "./js/core/cardio.js",
   "./js/core/catalog.js",
+  "./js/core/coaching.js",
   "./js/core/error-reporting.js",
   "./js/core/exercises.js",
   "./js/core/format.js",
@@ -40,6 +41,7 @@ const APP_SHELL = [
   "./js/views/account.js",
   "./js/views/body-weight.js",
   "./js/views/cardio.js",
+  "./js/views/coaching-panel.js",
   "./js/views/exercise-picker.js",
   "./js/views/history.js",
   "./js/views/measurements.js",
@@ -50,6 +52,7 @@ const APP_SHELL = [
   "./js/views/progress.js",
   "./js/views/session.js",
   "./js/views/settings.js",
+  "./js/views/students.js",
   "./js/views/train.js",
   "./js/views/workouts.js"
 ];

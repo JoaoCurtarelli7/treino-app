@@ -81,11 +81,16 @@ export function renderWorkoutListPanel() {
       <h2>Meus treinos</h2>
       ${workouts.length ? workouts.map((workout, index) => `
         <div class="row-between workout-row">
+          ${workout.coached ? `
+          <div class="link-row grow">
+            <span class="tag small">${workoutTag(workout.id)}</span>
+            <span class="grow">${escapeHtml(workout.name)} <small class="muted">· ${workout.items.length} exerc. · do personal</small></span>
+          </div>` : `
           <button class="link-row grow" data-action="open-plan-editor" data-id="${workout.id}">
             <span class="tag small">${workoutTag(workout.id)}</span>
             <span class="grow">${escapeHtml(workout.name)} <small class="muted">· ${workout.items.length} exerc.</small></span>
             <span class="chevron">›</span>
-          </button>
+          </button>`}
           <span class="reorder">
             <button class="icon-btn" data-action="move-workout" data-index="${index}" data-offset="-1" ${index === 0 ? 'disabled' : ''} aria-label="Mover para cima">↑</button>
             <button class="icon-btn" data-action="move-workout" data-index="${index}" data-offset="1" ${index === workouts.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">↓</button>

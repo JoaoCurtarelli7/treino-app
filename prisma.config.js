@@ -17,5 +17,6 @@ const migrationUrl = () => {
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
-  datasource: { url: migrationUrl() },
+  // Only used by `migrate diff` in CI to prove the hand-written SQL matches the schema.
+  datasource: { url: migrationUrl(), shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL },
 });

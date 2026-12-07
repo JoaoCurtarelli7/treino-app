@@ -11,11 +11,17 @@ model User {
   email        String        @unique
   name         String
   passwordHash String        @map("password_hash")
+  isTrainer    Boolean       @default(false) @map("is_trainer")
+  // Code a trainer shares with students to link up; rotating it invalidates the old one.
+  inviteCode   String?       @unique @map("invite_code")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
   sessions       Session[]
   trainingData   TrainingData?
   passwordResets PasswordReset[]
+  coachingAsTrainer Coaching[] @relation("trainer")
+  coachingAsStudent Coaching[] @relation("student")
+  anamnesis         Anamnesis?
 
   @@map("users")
 }
@@ -56,4 +62,57 @@ model PasswordReset {
 
   @@index([userId])
   @@map("password_resets")
+}
+
+// Trainer ↔ student link. Ending it keeps the row (endedAt) so history stays auditable; a student has one active link.
+model Coaching {
+  id        String            @id @default(uuid()) @db.Uuid
+  trainerId String            @map("trainer_id") @db.Uuid
+  studentId String            @map("student_id") @db.Uuid
+  createdAt DateTime          @default(now()) @map("created_at")
+  endedAt   DateTime?         @map("ended_at")
+  trainer   User              @relation("trainer", fields: [trainerId], references: [id], onDelete: Cascade)
+  student   User              @relation("student", fields: [studentId], references: [id], onDelete: Cascade)
+  workouts  AssignedWorkout[]
+  notes     TrainerNote[]
+
+  @@index([trainerId])
+  @@index([studentId])
+  @@map("coachings")
+}
+
+// A workout the trainer sent; sourceWorkoutId is the trainer's own workout, so sending it again updates it.
+model AssignedWorkout {
+  id              String   @id @default(uuid()) @db.Uuid
+  coachingId      String   @map("coaching_id") @db.Uuid
+  sourceWorkoutId String   @map("source_workout_id")
+  name            String
+  items           Json
+  position        Int      @default(0)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  coaching        Coaching @relation(fields: [coachingId], references: [id], onDelete: Cascade)
+
+  @@unique([coachingId, sourceWorkoutId])
+  @@map("assigned_workouts")
+}
+
+model TrainerNote {
+  coachingId String   @map("coaching_id") @db.Uuid
+  exerciseId String   @map("exercise_id")
+  text       String
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  coaching   Coaching @relation(fields: [coachingId], references: [id], onDelete: Cascade)
+
+  @@id([coachingId, exerciseId])
+  @@map("trainer_notes")
+}
+
+// Intake questionnaire filled in by the student; only trainers with an active link can read it.
+model Anamnesis {
+  userId    String   @id @map("user_id") @db.Uuid
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("anamneses")
 }
