@@ -1,8 +1,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTestApp, uniqueEmail, sessionCookie, TEST_PASSWORD } from './helpers.js';
+import { createTestApp, sessionCookie, TEST_PASSWORD } from './helpers.js';
 
-const { app, inject, register, sentEmails, cleanup } = createTestApp();
+const { app, inject, register, uniqueEmail, sentEmails, cleanup } = createTestApp();
 
 before(() => app.ready());
 after(cleanup);
