@@ -8,9 +8,16 @@ import { formatSets, formatDelta, emptyState } from '../ui/fragments.js';
 import { ui, navigate } from '../ui/state.js';
 import { renderBodyWeight } from './body-weight.js';
 import { renderCardioProgress } from './cardio.js';
+import { renderOverview } from './overview.js';
+import { renderMeasurements } from './measurements.js';
 
-const MODES = [['exercises', 'Exercícios'], ['cardio', 'Cardio'], ['body', 'Peso']];
-const MODE_VIEWS = { exercises: () => renderExerciseList(), cardio: () => renderCardioProgress(), body: () => renderBodyWeight() };
+const MODES = [['overview', 'Resumo'], ['exercises', 'Exercícios'], ['cardio', 'Cardio'], ['body', 'Corpo']];
+const MODE_VIEWS = {
+  overview: () => renderOverview(),
+  exercises: () => renderExerciseList(),
+  cardio: () => renderCardioProgress(),
+  body: () => renderBodyWeight() + renderMeasurements(),
+};
 
 export function renderProgress() {
   if (ui.exerciseId) return renderExerciseDetail(ui.exerciseId);
@@ -19,7 +26,7 @@ export function renderProgress() {
     <div class="segmented">
       ${MODES.map(([id, label]) => `<button data-action="progress-mode" data-mode="${id}" class="${ui.progressMode === id ? 'on' : ''}">${label}</button>`).join('')}
     </div>
-    ${(MODE_VIEWS[ui.progressMode] ?? MODE_VIEWS.exercises)()}`;
+    ${(MODE_VIEWS[ui.progressMode] ?? MODE_VIEWS.overview)()}`;
 }
 
 function renderExerciseList() {

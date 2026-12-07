@@ -5,6 +5,7 @@ import {
 import { getExercise } from '../core/exercises.js';
 import { openSheet, closeSheet, toast } from '../ui/dom.js';
 import { lastSessionOfWorkout, currentWeekSummary } from '../core/history.js';
+import { weekStreak } from '../core/insights.js';
 import { escapeHtml, formatNumber, formatRelativeDays } from '../core/format.js';
 import { activeProfile } from '../core/profiles.js';
 import { ui, render } from '../ui/state.js';
@@ -21,6 +22,7 @@ export function renderTrain() {
 
 function renderWeekCard() {
   const week = currentWeekSummary();
+  const streak = weekStreak(store.data.sessions);
   return `
     <div class="week">
       <div class="week-head">
@@ -31,6 +33,7 @@ function renderWeekCard() {
         ${week.days.map((day, index) => `
           <span class="day ${day.trained ? 'on' : day.cardio ? 'cardio' : ''} ${day.isToday ? 'today' : ''}">${WEEKDAY_LABELS[index]}</span>`).join('')}
       </div>
+      ${streak >= 2 ? `<p class="week-streak">${streak} semanas seguidas</p>` : ''}
     </div>`;
 }
 

@@ -8,6 +8,8 @@ const isValidSession = session =>
   isPlainObject(session) && typeof session.id === 'string' && typeof session.date === 'string' && Array.isArray(session.exercises);
 const isValidBodyWeight = entry =>
   isPlainObject(entry) && typeof entry.date === 'string' && Number.isFinite(entry.weight);
+const isValidMeasurement = entry =>
+  isPlainObject(entry) && typeof entry.id === 'string' && typeof entry.date === 'string' && isPlainObject(entry.values);
 const isValidCardio = entry =>
   isPlainObject(entry) && typeof entry.id === 'string' && typeof entry.date === 'string' && Number.isFinite(entry.minutes);
 const isValidWorkout = workout =>
@@ -23,6 +25,7 @@ export function createEmptyData() {
     imageOverrides: {},
     notes: {},
     bodyWeights: [],
+    measurements: [],
     cardio: [],
     pendingWorkout: null,
   };
@@ -67,6 +70,7 @@ export function normalizeData(value) {
     imageOverrides: objectOr('imageOverrides'),
     notes: objectOr('notes'),
     bodyWeights: Array.isArray(value?.bodyWeights) ? value.bodyWeights.filter(isValidBodyWeight) : [],
+    measurements: Array.isArray(value?.measurements) ? value.measurements.filter(isValidMeasurement) : [],
     cardio: Array.isArray(value?.cardio) ? value.cardio.filter(isValidCardio) : [],
     pendingWorkout: isPlainObject(value?.pendingWorkout)
       && workouts.some(workout => workout.id === value.pendingWorkout.workoutId)

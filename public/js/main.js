@@ -14,6 +14,7 @@ import { pickerActions, handlePickerInput } from './views/exercise-picker.js';
 import { photoActions } from './views/photo-sheet.js';
 import { renderProgress, progressActions } from './views/progress.js';
 import { bodyWeightActions } from './views/body-weight.js';
+import { measurementActions } from './views/measurements.js';
 import { renderHistory, historyActions } from './views/history.js';
 import { renderSettings, settingsActions, syncOfflinePhotos } from './views/settings.js';
 import { planEditorActions } from './views/plan-editor.js';
@@ -35,6 +36,7 @@ const actions = {
   ...photoActions,
   ...progressActions,
   ...bodyWeightActions,
+  ...measurementActions,
   ...historyActions,
   ...settingsActions,
   ...planEditorActions,

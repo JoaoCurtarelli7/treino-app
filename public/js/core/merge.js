@@ -18,6 +18,7 @@ export function mergeData(local, remote) {
     sessions: unionBy(local.sessions, remote.sessions, byId),
     cardio: unionBy(local.cardio, remote.cardio, byId),
     bodyWeights: unionBy(local.bodyWeights, remote.bodyWeights, byIdOrDate),
+    measurements: unionBy(local.measurements ?? [], remote.measurements ?? [], byId),
     customExercises: { ...remote.customExercises, ...local.customExercises },
     imageOverrides: { ...remote.imageOverrides, ...local.imageOverrides },
     notes: { ...remote.notes, ...local.notes },
