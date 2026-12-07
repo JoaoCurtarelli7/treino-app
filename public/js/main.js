@@ -20,6 +20,8 @@ import { planEditorActions } from './views/plan-editor.js';
 import { cardioActions } from './views/cardio.js';
 import { renderOnboarding, profileActions, handleProfileKeydown } from './views/profiles.js';
 import { activeProfile } from './core/profiles.js';
+import { installSyncTriggers } from './core/sync.js';
+import { accountActions, installSyncUi, handleAccountKeydown } from './views/account.js';
 
 const $app = document.getElementById('app');
 const VIEWS = { train: renderTrain, progress: renderProgress, history: renderHistory, settings: renderSettings };
@@ -37,6 +39,7 @@ const actions = {
   ...planEditorActions,
   ...cardioActions,
   ...profileActions,
+  ...accountActions,
   ...planFieldActions,
   ...restActions,
   'close-sheet': () => closeSheet(),
@@ -73,7 +76,7 @@ function bindEvents() {
     if (event.target.matches('[data-field]')) updateSetField(event.target);
   });
 
-  document.addEventListener('keydown', event => handleProfileKeydown(event) || handleWorkoutKeydown(event));
+  document.addEventListener('keydown', event => handleProfileKeydown(event) || handleAccountKeydown(event) || handleWorkoutKeydown(event));
 
   setInterval(() => {
     const clock = document.getElementById('clock');
@@ -90,12 +93,14 @@ async function boot() {
   onPersistError(() => toast('Não consegui salvar no aparelho'));
   installImageFallback();
   setRenderer(render);
+  installSyncUi();
   bindEvents();
   await loadPhotos();
   render();
   // Catalog load also upgrades names of exercises saved by older versions, so render again once it lands.
   loadCatalog().then(render).catch(() => {});
   registerServiceWorker();
+  installSyncTriggers();
   navigator.storage?.persist?.().catch(() => {});
   setTimeout(syncOfflinePhotos, 3000);
 }

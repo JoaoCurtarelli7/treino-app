@@ -6,6 +6,7 @@ import { escapeHtml } from '../core/format.js';
 import { openSheet, closeSheet, toast } from '../ui/dom.js';
 import { stopRest } from '../ui/rest-timer.js';
 import { navigate } from '../ui/state.js';
+import { syncNow } from '../core/sync.js';
 
 const MAX_NAME_LENGTH = 30;
 const HOME = { tab: 'train', summary: null, exerciseId: null, sessionId: null, editingWorkoutId: null };
@@ -39,6 +40,7 @@ async function enterProfile(greeting) {
   closeSheet();
   navigate(HOME);
   toast(greeting);
+  syncNow();
 }
 
 async function addProfile(inputId) {

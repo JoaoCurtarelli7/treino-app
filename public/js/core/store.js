@@ -98,6 +98,9 @@ export function reloadStore() {
 let persistErrorListener = () => {};
 export const onPersistError = listener => { persistErrorListener = listener; };
 
+let persistListener = () => {};
+export const onPersist = listener => { persistListener = listener; };
+
 export function persist() {
   const key = storageKey();
   if (!key) return;
@@ -105,7 +108,9 @@ export function persist() {
     localStorage.setItem(key, JSON.stringify(store.data));
   } catch {
     persistErrorListener();
+    return;
   }
+  persistListener();
 }
 
 export function replaceData(nextData) {
