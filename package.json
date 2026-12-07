@@ -12,7 +12,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "test": "node --test",
-    "vercel-build": "prisma migrate deploy && prisma generate",
+    "vercel-build": "node scripts/vercel-build.js",
     "check": "node scripts/check-syntax.js"
   },
   "dependencies": {
