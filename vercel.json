@@ -3,5 +3,6 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "public",
+  "regions": ["gru1"],
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
 }
