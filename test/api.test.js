@@ -1,9 +1,9 @@
 // Integration tests against a real Postgres: DATABASE_URL must point to a disposable database with migrations applied.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTestApp, uniqueEmail, sessionCookie } from './helpers.js';
+import { createTestApp, sessionCookie } from './helpers.js';
 
-const { app, inject, register, cleanup } = createTestApp();
+const { app, inject, register, uniqueEmail, cleanup } = createTestApp();
 
 before(() => app.ready());
 after(cleanup);
