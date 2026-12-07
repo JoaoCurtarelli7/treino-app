@@ -24,6 +24,12 @@ export const api = {
   login: ({ email, password }) => request('POST', '/auth/login', { email, password }),
   logout: () => request('POST', '/auth/logout'),
   me: () => request('GET', '/auth/me'),
+  forgotPassword: email => request('POST', '/auth/forgot', { email }),
+  resetPassword: (token, password) => request('POST', '/auth/reset', { token, password }),
+  changePassword: (currentPassword, newPassword) => request('POST', '/auth/password', { currentPassword, newPassword }),
+  exportAccount: () => request('GET', '/account/export'),
+  deleteAccount: password => request('DELETE', '/account', { password }),
+  reportError: report => request('POST', '/client-errors', report),
   getData: () => request('GET', '/data'),
   putData: (data, baseRevision) => request('PUT', '/data', { data, baseRevision }),
 };

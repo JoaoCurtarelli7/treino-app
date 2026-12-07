@@ -11,7 +11,9 @@
     "build": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
-    "test": "node --test"
+    "test": "node --test",
+    "vercel-build": "prisma migrate deploy && prisma generate",
+    "check": "node scripts/check-syntax.js"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
