@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./js/core/api.js",
   "./js/core/cardio.js",
   "./js/core/catalog.js",
+  "./js/core/error-reporting.js",
   "./js/core/exercises.js",
   "./js/core/format.js",
   "./js/core/history.js",

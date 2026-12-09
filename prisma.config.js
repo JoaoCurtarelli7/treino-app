@@ -7,8 +7,15 @@ try {
   // No .env file.
 }
 
+// Migrations need a direct connection (advisory locks don't survive Neon's PgBouncer). The app keeps using the
+// pooled URL; here the "-pooler" host is swapped for the direct one so no second secret is needed.
+const migrationUrl = () => {
+  if (process.env.DIRECT_URL) return process.env.DIRECT_URL;
+  return process.env.DATABASE_URL?.replace(/-pooler(?=\.)/, '');
+};
+
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
-  datasource: { url: process.env.DATABASE_URL },
+  datasource: { url: migrationUrl() },
 });

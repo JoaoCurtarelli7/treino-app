@@ -3,13 +3,17 @@ import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import { getDb } from './db.js';
 import { readSession } from './lib/sessions.js';
+import { createMailer } from './lib/mailer.js';
 import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
+import accountRoutes from './routes/account.js';
+import telemetryRoutes from './routes/telemetry.js';
 
-export function buildApp(options = {}) {
+export function buildApp({ mailer = createMailer(), ...options } = {}) {
   const app = Fastify({ logger: true, trustProxy: true, ...options });
 
   app.decorate('db', getDb());
+  app.decorate('mailer', mailer);
   app.decorateRequest('user', null);
   app.decorate('requireAuth', async (request, reply) => {
     const session = await readSession(app.db, request, reply);
@@ -31,6 +35,8 @@ export function buildApp(options = {}) {
     api.get('/health', async () => ({ ok: true }));
     api.register(authRoutes, { prefix: '/auth' });
     api.register(dataRoutes, { prefix: '/data' });
+    api.register(accountRoutes, { prefix: '/account' });
+    api.register(telemetryRoutes);
   }, { prefix: '/api' });
 
   return app;

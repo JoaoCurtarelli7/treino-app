@@ -162,14 +162,16 @@ export async function linkAccount(user) {
   await syncNow();
 }
 
-/** Ends the session and stops syncing this profile. Local data stays on the device. */
-export async function unlinkAccount() {
+/** Stops syncing this profile; local data stays on the device. `endServerSession: false` when the server already did it. */
+export async function unlinkAccount({ endServerSession = true } = {}) {
   const profile = activeProfile();
   clearTimeout(pushTimer);
-  try {
-    await api.logout();
-  } catch {
-    // Offline or already expired: the server session dies on its own.
+  if (endServerSession) {
+    try {
+      await api.logout();
+    } catch {
+      // Offline or already expired: the server session dies on its own.
+    }
   }
   writeJson(DEVICE_SESSION_KEY, null);
   writeJson(linkKey(profile.id), null);

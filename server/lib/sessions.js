@@ -1,10 +1,8 @@
-import { randomBytes, createHash } from 'node:crypto';
+import { createToken, hashToken } from './tokens.js';
 
 export const SESSION_COOKIE = 'treino_session';
 const SESSION_DAYS = 30;
 const DAY_MS = 86_400_000;
-
-const hashToken = token => createHash('sha256').update(token).digest('hex');
 
 const cookieOptions = expiresAt => ({
   path: '/api',
@@ -17,7 +15,7 @@ const cookieOptions = expiresAt => ({
 const nextExpiry = () => new Date(Date.now() + SESSION_DAYS * DAY_MS);
 
 export async function startSession(db, reply, userId) {
-  const token = randomBytes(32).toString('base64url');
+  const token = createToken();
   const expiresAt = nextExpiry();
   await db.session.create({ data: { userId, tokenHash: hashToken(token), expiresAt } });
   reply.setCookie(SESSION_COOKIE, token, cookieOptions(expiresAt));
@@ -41,8 +39,15 @@ export async function readSession(db, request, reply) {
   return session;
 }
 
+/** Revokes every session of the user (password change/reset), then optionally opens a fresh one. */
+export async function endAllSessions(db, userId) {
+  await db.session.deleteMany({ where: { userId } });
+}
+
+export const clearSessionCookie = reply => reply.clearCookie(SESSION_COOKIE, { path: '/api' });
+
 export async function endSession(db, request, reply) {
   const token = request.cookies[SESSION_COOKIE];
   if (token) await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
-  reply.clearCookie(SESSION_COOKIE, { path: '/api' });
+  clearSessionCookie(reply);
 }

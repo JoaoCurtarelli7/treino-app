@@ -21,6 +21,7 @@ import { cardioActions } from './views/cardio.js';
 import { renderOnboarding, profileActions, handleProfileKeydown } from './views/profiles.js';
 import { activeProfile } from './core/profiles.js';
 import { installSyncTriggers } from './core/sync.js';
+import { installErrorReporting } from './core/error-reporting.js';
 import { accountActions, installSyncUi, handleAccountKeydown } from './views/account.js';
 
 const $app = document.getElementById('app');
@@ -90,6 +91,7 @@ function registerServiceWorker() {
 }
 
 async function boot() {
+  installErrorReporting();
   onPersistError(() => toast('Não consegui salvar no aparelho'));
   installImageFallback();
   setRenderer(render);
