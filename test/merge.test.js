@@ -35,3 +35,12 @@ test('in-progress workout never leaves the device and survives a remote apply', 
   assert.equal('pendingWorkout' in payload, false);
   assert.deepEqual(withLocalOnlyState(doc(), local).draft, { workoutId: 'w1' });
 });
+
+test('measurements are unioned by id, and older documents without them still merge', () => {
+  const local = doc({ measurements: [{ id: 'm1', date: '2026-12-01', values: { waist: 84 } }] });
+  const remote = doc({ measurements: [{ id: 'm2', date: '2026-12-08', values: { waist: 83 } }] });
+  assert.deepEqual(mergeData(local, remote).measurements.map(entry => entry.id), ['m1', 'm2']);
+  const legacy = doc();
+  delete legacy.measurements;
+  assert.deepEqual(mergeData(legacy, remote).measurements.map(entry => entry.id), ['m2']);
+});

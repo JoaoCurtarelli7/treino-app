@@ -3,7 +3,7 @@ export const ui = {
   summary: null,
   exerciseId: null,
   sessionId: null,
-  progressMode: 'exercises',
+  progressMode: 'overview',
   editingWorkoutId: null,
 };
 

@@ -1,6 +1,7 @@
 import { store, persist, normalizeData, createEmptyData, replaceData } from '../core/store.js';
 import { exportPhotos, importPhotos, loadPhotos } from '../core/photos.js';
 import { loadCatalog } from '../core/catalog.js';
+import { mergeData } from '../core/merge.js';
 import { imageCacheStatus, warmImageCache } from '../core/image-cache.js';
 import { escapeHtml, formatNumber, normalizeText } from '../core/format.js';
 import { toast, pickFile } from '../ui/dom.js';
@@ -114,20 +115,10 @@ async function importBackup() {
     const raw = JSON.parse(await file.text());
     const incoming = normalizeData(raw);
     const knownSessions = new Set(store.data.sessions.map(session => session.id));
-    const knownWeights = new Set(store.data.bodyWeights.map(entry => entry.id));
     const newSessions = incoming.sessions.filter(session => !knownSessions.has(session.id));
     if (!confirm(`Importar ${newSessions.length} treino(s) novo(s)?`)) return;
 
-    const { data } = store;
-    data.sessions.push(...newSessions);
-    data.bodyWeights.push(...incoming.bodyWeights.filter(entry => !knownWeights.has(entry.id)));
-    const knownCardio = new Set(data.cardio.map(entry => entry.id));
-    data.cardio.push(...incoming.cardio.filter(entry => !knownCardio.has(entry.id)));
-    for (const key of ['customExercises', 'imageOverrides', 'notes']) {
-      data[key] = { ...incoming[key], ...data[key] };
-    }
-    const knownWorkouts = new Set(data.workouts.map(workout => workout.id));
-    data.workouts.push(...incoming.workouts.filter(workout => !knownWorkouts.has(workout.id)));
+    store.data = mergeData(store.data, incoming);
     persist();
     await importPhotos(raw.photos);
     await loadPhotos();

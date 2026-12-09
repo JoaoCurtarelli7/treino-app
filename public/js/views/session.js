@@ -8,13 +8,15 @@ import {
 } from '../core/workouts.js';
 import { lastPerformance, exerciseHistory, progressMetric, topWeight, bestReps, volumeOf } from '../core/history.js';
 import { suggestNextWeight } from '../core/progression.js';
+import { weekStreak } from '../core/insights.js';
 import { escapeHtml, formatClock, formatDate, formatNumber, formatRest, parseNumber, createId } from '../core/format.js';
 import { openSheet, closeSheet, toast } from '../ui/dom.js';
 import { renderMedia } from '../ui/media.js';
 import { formatSets, formatDelta } from '../ui/fragments.js';
 import { renderPlanFields, readPlanFields } from '../ui/plan-fields.js';
 import { startRest, stopRest } from '../ui/rest-timer.js';
-import { render, navigate } from '../ui/state.js';
+import { render, navigate, ui } from '../ui/state.js';
+import { shareSummaryCard } from '../ui/share-card.js';
 import { openExercisePicker } from './exercise-picker.js';
 
 const draft = () => store.data.draft;
@@ -342,6 +344,7 @@ function buildSummary(session) {
   const allSets = session.exercises.flatMap(entry => entry.sets);
   return {
     workoutName: sessionWorkoutName(session),
+    date: session.date,
     minutes: Math.round((new Date(session.date) - new Date(session.startedAt)) / 60000),
     volume: volumeOf(allSets),
     setCount: allSets.length,
@@ -421,10 +424,16 @@ function discardWorkout() {
   navigate({});
 }
 
+function streakLine() {
+  const weeks = weekStreak(store.data.sessions);
+  return weeks >= 2 ? `<p class="streak-line">${weeks} semanas seguidas treinando</p>` : '';
+}
+
 export function renderSummary(summary) {
   const records = summary.rows.filter(row => row.isRecord).length;
   return `
-    <div class="hero"><h1>${summary.leftovers ? 'Parte do treino feita 💪' : 'Treino concluído 💪'}</h1><p>${escapeHtml(summary.workoutName)}${records ? ` · ${records} recorde(s)!` : ''}</p>
+    <div class="hero"><h1>${summary.leftovers ? 'Parte do treino feita' : 'Treino concluído'}</h1><p>${escapeHtml(summary.workoutName)}${records ? ` · ${records === 1 ? '1 recorde' : `${records} recordes`}` : ''}</p>
+      ${streakLine()}
       ${summary.leftovers ? '<p class="tip" style="margin-top:10px">O resto fica pra próxima: ele aparece como PRÓXIMO na tela inicial.</p>' : ''}</div>
     <div class="stats">
       <div class="stat"><small>Duração</small><strong>${summary.minutes} min</strong></div>
@@ -444,6 +453,7 @@ export function renderSummary(summary) {
     </div>
     <div class="finish" style="margin-top:16px">
       <button class="primary" data-action="close-summary">Fechar</button>
+      <button class="ghost" data-action="share-summary">Compartilhar imagem do treino</button>
       <button class="ghost" data-action="new-cardio">🏃 Fez cardio depois? Registrar</button>
     </div>`;
 }
@@ -466,4 +476,8 @@ export const sessionActions = {
   finish: () => finishWorkout(),
   discard: () => { if (confirm('Descartar o treino em andamento?')) discardWorkout(); },
   'close-summary': () => navigate({ summary: null }),
+  'share-summary': (_, button) => {
+    button.disabled = true;
+    shareSummaryCard(ui.summary).catch(() => toast('Não consegui gerar a imagem')).finally(() => { button.disabled = false; });
+  },
 };
