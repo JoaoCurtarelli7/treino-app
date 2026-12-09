@@ -33,6 +33,18 @@ export const EXERCISES = {
   lateralRaise: { name: 'Elevação lateral', group: 'shoulders', imageId: 'Side_Lateral_Raise' },
   calfRaise: { name: 'Panturrilha em pé', group: 'legs', imageId: 'Standing_Calf_Raises' },
   plank: { name: 'Prancha', group: 'core', imageId: 'Plank', repsLabel: 'seg' },
+  dumbbellBench: { name: 'Supino reto com halteres', group: 'chest', imageId: 'Dumbbell_Bench_Press' },
+  latPulldown: { name: 'Puxada frontal aberta', group: 'back', imageId: 'Wide-Grip_Lat_Pulldown' },
+  cableRow: { name: 'Remada baixa na polia', group: 'back', imageId: 'Seated_Cable_Rows' },
+  reverseFly: { name: 'Crucifixo invertido', group: 'shoulders', imageId: 'Reverse_Flyes' },
+  hipThrust: { name: 'Elevação pélvica', group: 'legs', imageId: 'Barbell_Hip_Thrust' },
+  sumoSquat: { name: 'Agachamento sumô com halter', group: 'legs', imageId: 'Plie_Dumbbell_Squat' },
+  rearLunge: { name: 'Afundo para trás com halteres', group: 'legs', imageId: 'Dumbbell_Rear_Lunge' },
+  legExtension: { name: 'Cadeira extensora', group: 'legs', imageId: 'Leg_Extensions' },
+  seatedLegCurl: { name: 'Cadeira flexora', group: 'legs', imageId: 'Seated_Leg_Curl' },
+  abductor: { name: 'Cadeira abdutora', group: 'legs', imageId: 'Thigh_Abductor' },
+  cableKickback: { name: 'Coice de glúteo na polia', group: 'legs', imageId: 'One-Legged_Cable_Kickback' },
+  reverseCrunch: { name: 'Abdominal infra', group: 'core', imageId: 'Reverse_Crunch' },
 };
 
 export const DEFAULT_PLAN = Object.freeze({ sets: 3, reps: '8–12', rest: 90 });

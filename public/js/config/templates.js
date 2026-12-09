@@ -33,6 +33,28 @@ export const TEMPLATES = [
       ] },
     ],
   },
+  {
+    id: 'upper-lower-glutes', name: 'Superior / Inferior (foco glúteo)',
+    description: '4 treinos em sequência, 3 a 5x por semana · 2 inferiores com foco em glúteo e 2 superiores', workouts: [
+      { id: 'ulg-a', tag: 'A', name: 'Inferior · Glúteo + Posterior', items: [
+        planItem('hipThrust', 4, '8–12', 120), planItem('squat', 4, '8–10', 120), planItem('dumbbellStiff', 3, '10–12', 90),
+        planItem('seatedLegCurl', 3, '10–12', 60), planItem('abductor', 3, '15–20', 45), planItem('calfRaise', 3, '12–15', 45),
+      ] },
+      { id: 'ulg-b', tag: 'B', name: 'Superior · Costas + Ombro', items: [
+        planItem('latPulldown', 4, '8–12', 90), planItem('cableRow', 3, '10–12', 75), planItem('shoulderPress', 3, '8–12', 90),
+        planItem('lateralRaise', 4, '12–15', 45), planItem('reverseFly', 3, '12–15', 45), planItem('tricepsRope', 3, '10–12', 60),
+      ] },
+      { id: 'ulg-c', tag: 'C', name: 'Inferior · Quadríceps + Glúteo', items: [
+        planItem('legPress', 4, '10–12', 120), planItem('rearLunge', 3, '10–12', 90), planItem('legExtension', 3, '12–15', 60),
+        planItem('sumoSquat', 3, '12–15', 75), planItem('cableKickback', 3, '12–15', 45), planItem('abductor', 3, '15–20', 45),
+      ] },
+      { id: 'ulg-d', tag: 'D', name: 'Superior · Peito + Braço + Abdômen', items: [
+        planItem('dumbbellBench', 3, '8–12', 90), planItem('dumbbellRow', 3, '10–12', 75), planItem('inclineDumbbell', 3, '10–12', 90),
+        planItem('hammerCurl', 3, '10–12', 60), planItem('tricepsFrench', 3, '10–12', 60), planItem('plank', 3, '30–45', 45),
+        planItem('reverseCrunch', 3, '12–15', 45),
+      ] },
+    ],
+  },
 ];
 
 // Workout ids from templates are kept only to label sessions recorded before workouts became per-person.
