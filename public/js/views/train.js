@@ -82,8 +82,9 @@ function renderSetup() {
   return `
     <div class="setup">
       <strong>Monte seu treino</strong>
-      <p>Crie seus treinos do zero — por exemplo A: Peito e Tríceps, B: Costas e Bíceps — ou comece de um modelo pronto e ajuste depois.</p>
-      <button class="primary" data-action="new-workout">+ Criar treino</button>
+      <p>Conta pro assistente seu objetivo e quantos dias você treina que ele monta a ficha. Ou crie do zero, ou parta de um modelo pronto.</p>
+      <button class="primary" data-action="open-coach">Montar com o assistente</button>
+      <button class="ghost" data-action="new-workout">+ Criar do zero</button>
       <button class="ghost" data-action="open-templates">Usar um modelo (ABC, Full Body)</button>
     </div>
     <button class="ghost dashed" style="margin-top:12px" data-action="new-cardio">🏃 Registrar cardio</button>`;

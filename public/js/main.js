@@ -27,6 +27,7 @@ import { accountActions, installSyncUi, handleAccountKeydown } from './views/acc
 import { installCoachingRefresh, isTrainerMode } from './core/coaching.js';
 import { coachingPanelActions, handleCoachingKeydown } from './views/coaching-panel.js';
 import { renderStudents, studentActions } from './views/students.js';
+import { aiCoachActions, handleCoachKeydown } from './views/ai-coach.js';
 
 const $app = document.getElementById('app');
 const VIEWS = { train: renderTrain, progress: renderProgress, history: renderHistory, students: renderStudents, settings: renderSettings };
@@ -48,6 +49,7 @@ const actions = {
   ...accountActions,
   ...coachingPanelActions,
   ...studentActions,
+  ...aiCoachActions,
   ...planFieldActions,
   ...restActions,
   'close-sheet': () => closeSheet(),
@@ -87,7 +89,7 @@ function bindEvents() {
     if (event.target.matches('[data-field]')) updateSetField(event.target);
   });
 
-  document.addEventListener('keydown', event => handleProfileKeydown(event) || handleAccountKeydown(event) || handleCoachingKeydown(event) || handleWorkoutKeydown(event));
+  document.addEventListener('keydown', event => handleProfileKeydown(event) || handleAccountKeydown(event) || handleCoachKeydown(event) || handleCoachingKeydown(event) || handleWorkoutKeydown(event));
 
   setInterval(() => {
     const clock = document.getElementById('clock');

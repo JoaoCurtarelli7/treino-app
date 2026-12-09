@@ -100,6 +100,7 @@ export function renderWorkoutListPanel() {
         <button data-action="new-workout">+ Novo treino</button>
         <button data-action="open-templates">Usar modelo</button>
       </div>
+      <button class="ghost" style="width:100%;margin-top:8px" data-action="open-coach">Montar com o assistente</button>
     </div>`;
 }
 
