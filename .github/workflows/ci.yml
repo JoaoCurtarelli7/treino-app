@@ -33,5 +33,11 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx prisma migrate deploy
+      - name: Migrations match schema.prisma
+        env:
+          SHADOW_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/treino_shadow
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE treino_shadow'
+          npx prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code
       - run: npx prisma generate
       - run: npm test

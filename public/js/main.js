@@ -24,9 +24,12 @@ import { activeProfile } from './core/profiles.js';
 import { installSyncTriggers } from './core/sync.js';
 import { installErrorReporting } from './core/error-reporting.js';
 import { accountActions, installSyncUi, handleAccountKeydown } from './views/account.js';
+import { installCoachingRefresh, isTrainerMode } from './core/coaching.js';
+import { coachingPanelActions, handleCoachingKeydown } from './views/coaching-panel.js';
+import { renderStudents, studentActions } from './views/students.js';
 
 const $app = document.getElementById('app');
-const VIEWS = { train: renderTrain, progress: renderProgress, history: renderHistory, settings: renderSettings };
+const VIEWS = { train: renderTrain, progress: renderProgress, history: renderHistory, students: renderStudents, settings: renderSettings };
 
 const actions = {
   ...workoutActions,
@@ -43,6 +46,8 @@ const actions = {
   ...cardioActions,
   ...profileActions,
   ...accountActions,
+  ...coachingPanelActions,
+  ...studentActions,
   ...planFieldActions,
   ...restActions,
   'close-sheet': () => closeSheet(),
@@ -51,7 +56,10 @@ const actions = {
 function render() {
   const hasProfile = Boolean(activeProfile());
   document.body.classList.toggle('onboarding-mode', !hasProfile);
+  const trainer = hasProfile && isTrainerMode();
+  if (ui.tab === 'students' && !trainer) ui.tab = 'train';
   $app.innerHTML = hasProfile ? VIEWS[ui.tab]() : renderOnboarding();
+  document.querySelector('[data-tab="students"]').hidden = !trainer;
   document.querySelectorAll('.tabbar button').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === ui.tab);
   });
@@ -67,7 +75,7 @@ function bindEvents() {
     const tabButton = event.target.closest('[data-tab]');
     if (tabButton) {
       closeSheet();
-      navigate({ tab: tabButton.dataset.tab, exerciseId: null, sessionId: null, editingWorkoutId: null });
+      navigate({ tab: tabButton.dataset.tab, exerciseId: null, sessionId: null, editingWorkoutId: null, studentId: null });
       return;
     }
     const actionTarget = event.target.closest('[data-action]');
@@ -79,7 +87,7 @@ function bindEvents() {
     if (event.target.matches('[data-field]')) updateSetField(event.target);
   });
 
-  document.addEventListener('keydown', event => handleProfileKeydown(event) || handleAccountKeydown(event) || handleWorkoutKeydown(event));
+  document.addEventListener('keydown', event => handleProfileKeydown(event) || handleAccountKeydown(event) || handleCoachingKeydown(event) || handleWorkoutKeydown(event));
 
   setInterval(() => {
     const clock = document.getElementById('clock');
@@ -105,6 +113,7 @@ async function boot() {
   loadCatalog().then(render).catch(() => {});
   registerServiceWorker();
   installSyncTriggers();
+  installCoachingRefresh(changed => { if (changed) render(); });
   navigator.storage?.persist?.().catch(() => {});
   setTimeout(syncOfflinePhotos, 3000);
 }

@@ -30,6 +30,22 @@ export const api = {
   exportAccount: () => request('GET', '/account/export'),
   deleteAccount: password => request('DELETE', '/account', { password }),
   reportError: report => request('POST', '/client-errors', report),
+  getCoaching: () => request('GET', '/coaching'),
+  joinCoaching: code => request('POST', '/coaching/join', { code }),
+  leaveCoaching: () => request('DELETE', '/coaching'),
+  getAnamnesis: () => request('GET', '/coaching/anamnesis'),
+  saveAnamnesis: data => request('PUT', '/coaching/anamnesis', data),
+  enableTrainer: () => request('POST', '/coach/enable'),
+  getTrainerProfile: () => request('GET', '/coach/me'),
+  rotateInviteCode: () => request('POST', '/coach/invite-code'),
+  listStudents: () => request('GET', '/coach/students'),
+  getStudent: studentId => request('GET', `/coach/students/${studentId}`),
+  sendWorkout: (studentId, sourceId, workout) =>
+    request('PUT', `/coach/students/${studentId}/workouts/${encodeURIComponent(sourceId)}`, workout),
+  removeWorkout: (studentId, sourceId) => request('DELETE', `/coach/students/${studentId}/workouts/${encodeURIComponent(sourceId)}`),
+  saveTrainerNote: (studentId, exerciseId, text) =>
+    request('PUT', `/coach/students/${studentId}/notes/${encodeURIComponent(exerciseId)}`, { text }),
+  endStudent: studentId => request('DELETE', `/coach/students/${studentId}`),
   getData: () => request('GET', '/data'),
   putData: (data, baseRevision) => request('PUT', '/data', { data, baseRevision }),
 };

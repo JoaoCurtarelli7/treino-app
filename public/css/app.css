@@ -191,7 +191,7 @@ h1, h2, h3, p { margin: 0; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   padding: 6px 8px env(safe-area-inset-bottom); height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   background: rgba(14, 16, 19, .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border-top: 1px solid var(--line);
@@ -343,3 +343,20 @@ body.onboarding-mode .tabbar { display: none; }
 .measure-field .input { padding: 10px 12px; font-size: 17px; }
 .streak-line { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
 .week-streak { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
+
+/* Trainer ↔ student */
+.coach-note { padding: 8px 10px; border-radius: 10px; background: rgba(198, 244, 50, .08); color: var(--text); }
+.coach-note b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 2px; }
+.code-input { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.code-input::placeholder { letter-spacing: normal; font-weight: 400; text-transform: none; }
+.invite-code { margin: 10px 0 4px; font-size: 34px; font-weight: 800; letter-spacing: .18em; font-variant-numeric: tabular-nums; color: var(--accent); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.tabbar button[hidden] { display: none; }
+.bad-text { color: var(--bad); }
+.rate-good { color: var(--good); }
+.rate-bad { color: var(--bad); }
+.code-inline { color: var(--accent); letter-spacing: .12em; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.item .avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-weight: 700; color: var(--text); }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.kv span:last-child { text-align: right; }
+.alert-note { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 107, 107, .1); font-size: 14px; }
+.alert-note b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--bad); margin-bottom: 2px; }

@@ -36,6 +36,13 @@ export const currentLink = () => {
   return profile ? readLink(profile.id) : null;
 };
 
+/** Refreshes the cached account details (e.g. trainer mode turned on) of the active profile's link. */
+export function updateLinkedUser(changes) {
+  const profile = activeProfile();
+  const link = profile && readLink(profile.id);
+  if (link?.user) updateLink(profile.id, { user: { ...link.user, ...changes } });
+}
+
 /** True when the active profile is linked and this device is signed in as that account. */
 export function canSync() {
   const link = currentLink();

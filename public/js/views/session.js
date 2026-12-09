@@ -5,10 +5,12 @@ import { getExercise, getNote, setNote, planForEntry } from '../core/exercises.j
 import {
   getWorkout, getWorkoutItems, setWorkoutItems, updateWorkoutItem, isInWorkout, workoutTag, sessionWorkoutName,
   getPendingWorkout, pendingItems, setPendingWorkout, clearPendingWorkout,
+  isEditableWorkout,
 } from '../core/workouts.js';
 import { lastPerformance, exerciseHistory, progressMetric, topWeight, bestReps, volumeOf } from '../core/history.js';
 import { suggestNextWeight } from '../core/progression.js';
 import { weekStreak } from '../core/insights.js';
+import { coachNote } from '../core/coaching.js';
 import { escapeHtml, formatClock, formatDate, formatNumber, formatRest, parseNumber, createId } from '../core/format.js';
 import { openSheet, closeSheet, toast } from '../ui/dom.js';
 import { renderMedia } from '../ui/media.js';
@@ -85,6 +87,7 @@ function renderEntryCard(entry, index) {
   const last = lastPerformance(entry.exerciseId);
   const suggestion = exercise.repsLabel === 'seg' ? null : suggestNextWeight(last?.sets, plan);
   const note = getNote(entry.exerciseId);
+  const trainerNote = coachNote(entry.exerciseId);
   const repsLabel = exercise.repsLabel || 'reps';
 
   return `
@@ -99,6 +102,7 @@ function renderEntryCard(entry, index) {
         <button class="icon-btn" data-action="open-entry" data-ex="${index}" aria-label="Opções do exercício">⋯</button>
       </div>
       ${entry.substituteFor ? `<p class="note">⇄ No lugar de ${escapeHtml(getExercise(entry.substituteFor).name)}</p>` : ''}
+      ${trainerNote ? `<p class="note coach-note"><b>Personal</b>${escapeHtml(trainerNote)}</p>` : ''}
       ${note ? `<p class="note">📝 ${escapeHtml(note)}</p>` : ''}
       ${last
         ? `<p class="last"><b>Último · ${formatDate(last.date)}</b>${formatSets(last.sets, entry.exerciseId)}</p>`
@@ -192,7 +196,7 @@ function openEntrySheet(entryIndex) {
   const entry = draft().exercises[entryIndex];
   const workout = currentWorkout();
   const exercise = getExercise(entry.exerciseId);
-  const inPlan = isInWorkout(workout.id, entry.exerciseId);
+  const inPlan = isInWorkout(workout.id, entry.exerciseId) && isEditableWorkout(workout.id);
   const isFirst = entryIndex === 0;
   const isLast = entryIndex === draft().exercises.length - 1;
 
@@ -293,7 +297,7 @@ function openSwapEntry(entryIndex) {
   const entry = draft().exercises[entryIndex];
   const workout = currentWorkout();
   const exercise = getExercise(entry.exerciseId);
-  const inPlan = isInWorkout(workout.id, entry.exerciseId);
+  const inPlan = isInWorkout(workout.id, entry.exerciseId) && isEditableWorkout(workout.id);
   openExercisePicker({
     title: `Trocar ${exercise.name} por…`,
     group: exercise.group && exercise.group !== 'other' ? exercise.group : 'all',
