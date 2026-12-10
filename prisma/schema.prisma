@@ -22,6 +22,7 @@ model User {
   coachingAsTrainer Coaching[] @relation("trainer")
   coachingAsStudent Coaching[] @relation("student")
   anamnesis         Anamnesis?
+  aiUsage           AiUsage[]
 
   @@map("users")
 }
@@ -115,4 +116,15 @@ model Anamnesis {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("anamneses")
+}
+
+// Daily count of AI assistant calls per user, to keep everyone inside the free quota of the AI provider.
+model AiUsage {
+  userId String   @map("user_id") @db.Uuid
+  day    DateTime @db.Date
+  count  Int      @default(0)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("ai_usage")
 }

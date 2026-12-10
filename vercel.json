@@ -3,6 +3,18 @@
   "framework": null,
   "buildCommand": "npm run vercel-build",
   "outputDirectory": "public",
-  "regions": ["gru1"],
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
+  "regions": [
+    "gru1"
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    }
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  }
 }

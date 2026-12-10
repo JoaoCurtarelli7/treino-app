@@ -360,3 +360,28 @@ body.onboarding-mode .tabbar { display: none; }
 .kv span:last-child { text-align: right; }
 .alert-note { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 107, 107, .1); font-size: 14px; }
 .alert-note b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--bad); margin-bottom: 2px; }
+
+/* Workout assistant */
+.coach-privacy { font-size: 12px; color: var(--muted); margin-top: -4px; }
+.coach-thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 0; -webkit-overflow-scrolling: touch; }
+.bubble { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.assistant { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 5px; }
+.bubble.user { align-self: flex-end; background: var(--accent); color: var(--ink, #0e1013); border-bottom-right-radius: 5px; font-weight: 500; }
+.bubble.typing { display: flex; gap: 4px; padding: 14px 14px; }
+.bubble.typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: typing 1s infinite ease-in-out; }
+.bubble.typing span:nth-child(2) { animation-delay: .15s; }
+.bubble.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.coach-input { display: flex; gap: 8px; align-items: flex-end; }
+.coach-input .input { flex: 1; resize: none; max-height: 120px; }
+.coach-input .small-btn { padding: 12px 14px; }
+.plan-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; margin-top: 4px; }
+.plan-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.plan-card h3 { font-size: 19px; margin-top: -4px; }
+.plan-day strong { font-size: 14px; }
+.plan-day ol { list-style: none; margin: 4px 0 0; padding: 0; }
+.plan-day li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.plan-day li .muted { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-actions { display: grid; gap: 8px; }
+.coach-form { display: grid; gap: 10px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -46,6 +46,7 @@ export const api = {
   saveTrainerNote: (studentId, exerciseId, text) =>
     request('PUT', `/coach/students/${studentId}/notes/${encodeURIComponent(exerciseId)}`, { text }),
   endStudent: studentId => request('DELETE', `/coach/students/${studentId}`),
+  aiCoach: (messages, currentPlan) => request('POST', '/ai/coach', currentPlan ? { messages, currentPlan } : { messages }),
   getData: () => request('GET', '/data'),
   putData: (data, baseRevision) => request('PUT', '/data', { data, baseRevision }),
 };
