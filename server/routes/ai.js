@@ -1,5 +1,5 @@
 import { INTERVIEW_PROMPT, PLAN_PROMPT, planRequest } from '../lib/coach-prompts.js';
-import { generatePlan, normalizeProfile, validatePlan, PlanError } from '../../public/js/core/plan-generator.js';
+import { generatePlan, normalizeProfile, validatePlan, planGaps, PlanError } from '../../public/js/core/plan-generator.js';
 
 // Per account per day. Each message costs one or two model calls; this keeps a single user from eating the
 // whole free quota of the provider while still allowing a long conversation and a few adjustments.
@@ -51,15 +51,24 @@ export default async function aiRoutes(app) {
       { role: 'user', content: planRequest({ profile: normalizeProfile(profile), userMessages, currentPlan }) },
     ];
     // One correction round: the validator's message tells the model exactly what to fix.
+    // A valid plan that misses a major muscle or a priority also gets that round, but is kept if the retry fails.
+    let usable = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const answer = await app.llm.json(conversation, { maxTokens: 2500 });
+      const answer = await app.llm.json(conversation, { maxTokens: 3000 });
+      let problems;
       try {
-        return { plan: validatePlan(answer), notes: typeof answer.notes === 'string' ? answer.notes.slice(0, 400) : '' };
+        const result = { plan: validatePlan(answer), notes: typeof answer.notes === 'string' ? answer.notes.slice(0, 700) : '' };
+        usable = result;
+        const gaps = planGaps(result.plan, profile);
+        if (!gaps.length) return result;
+        problems = gaps.join('; ');
       } catch (error) {
         if (!(error instanceof PlanError)) throw error;
-        conversation.push({ role: 'assistant', content: JSON.stringify(answer) }, { role: 'user', content: `Corrija e responda o JSON inteiro de novo: ${error.message}` });
+        problems = error.message;
       }
+      conversation.push({ role: 'assistant', content: JSON.stringify(answer) }, { role: 'user', content: `Corrija e responda o JSON inteiro de novo: ${problems}` });
     }
+    if (usable) return usable;
     throw new PlanError('invalid_after_retry');
   }
 
@@ -70,7 +79,7 @@ export default async function aiRoutes(app) {
 
     let interview;
     try {
-      interview = await app.llm.json([{ role: 'system', content: INTERVIEW_PROMPT }, ...messages], { maxTokens: 600 });
+      interview = await app.llm.json([{ role: 'system', content: INTERVIEW_PROMPT }, ...messages], { maxTokens: 900 });
     } catch (error) {
       request.log.warn({ err: error.message }, 'ai interview failed');
       return { reply: FALLBACK_REPLY, plan: null, mode: 'form' };

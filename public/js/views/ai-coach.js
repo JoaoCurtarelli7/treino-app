@@ -9,7 +9,8 @@ import { openSheet, closeSheet, toast } from '../ui/dom.js';
 import { navigate } from '../ui/state.js';
 
 // The conversation lives only in memory: nothing is stored on the server, and closing the sheet discards it.
-const GREETING = 'Oi! Me conta seu objetivo, quantos dias por semana dá pra treinar e onde: academia ou casa. Se tiver alguma dor ou lesão, fala também.';
+const GREETING = 'Oi! Vou montar teu treino sob medida. Pra começar: qual teu objetivo (ganhar massa, emagrecer, força…) e me conta sexo, idade, peso e altura.';
+const FOCUS_OPTIONS = [['', 'Equilibrado'], ['glutes', 'Glúteos'], ['legs', 'Pernas'], ['chest', 'Peito'], ['back', 'Costas'], ['shoulders', 'Ombros'], ['arms', 'Braços']];
 const LETTER_PREFIX = /^[A-Z]\s*[·.\-–—:]\s*/;
 
 const chat = { messages: [], plan: null, notes: '', source: null, busy: false, mode: 'chat' };
@@ -64,6 +65,10 @@ function renderForm() {
       </div>
       ${select('cf-location', 'Onde', [['gym', 'Academia'], ['home_dumbbells', 'Casa com halteres'], ['home_bodyweight', 'Casa sem equipamento']], 'gym')}
       ${select('cf-level', 'Experiência', [['beginner', 'Menos de 1 ano'], ['intermediate', '1 a 3 anos'], ['advanced', 'Mais de 3 anos']], 'beginner')}
+      <div class="field-row">
+        ${select('cf-sex', 'Sexo', [['', 'Prefiro não dizer'], ['female', 'Mulher'], ['male', 'Homem']], '')}
+        ${select('cf-focus', 'Prioridade', FOCUS_OPTIONS, '')}
+      </div>
       <button class="primary" data-action="coach-form-submit">Montar ficha</button>
     </div>`;
 }
@@ -128,7 +133,8 @@ function submitForm() {
   const value = id => document.getElementById(id).value;
   const plan = generatePlan({
     goal: value('cf-goal'), daysPerWeek: Number(value('cf-days')), minutes: Number(value('cf-minutes')),
-    location: value('cf-location'), level: value('cf-level'),
+    location: value('cf-location'), level: value('cf-level'), sex: value('cf-sex'),
+    focus: value('cf-focus') ? [value('cf-focus')] : [],
   });
   showPlan(plan, { source: 'rules', notes: 'Compostos primeiro, isolados no fim. Quando completar todas as séries no topo das repetições, o app sugere subir a carga.' });
   renderSheet();
