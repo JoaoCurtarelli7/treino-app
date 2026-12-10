@@ -1,7 +1,9 @@
 // App shell: network-first so every deploy shows up immediately, cache as offline fallback.
-// Photos: cache-first in a separate cache that app updates never wipe.
-const SHELL_CACHE = 'treino-shell-v13';
-const IMAGE_CACHE = 'treino-images-v1';
+// Photos: cache-first in a separate cache that app updates never wipe, capped so browsing the catalog never bloats the phone.
+const SHELL_CACHE = 'treino-shell-v14';
+const IMAGE_CACHE = 'treino-images-v2';
+// Each exercise has two ~15 KB frames: 300 entries keep around 4–5 MB.
+const MAX_CACHED_IMAGES = 300;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -81,7 +83,7 @@ self.addEventListener('fetch', event => {
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   const isImage = url.pathname.includes('/img/') || url.hostname === 'raw.githubusercontent.com';
 
-  if (isImage) event.respondWith(cacheFirst(request, IMAGE_CACHE));
+  if (isImage) event.respondWith(cacheFirstImage(event, request));
   else if (url.origin === self.location.origin) event.respondWith(networkFirst(request));
 });
 
@@ -97,11 +99,19 @@ async function networkFirst(request) {
   }
 }
 
-async function cacheFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
+async function cacheFirstImage(event, request) {
+  const cache = await caches.open(IMAGE_CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+  if (response.ok || response.type === 'opaque') {
+    event.waitUntil(cache.put(request, response.clone()).then(() => trimCache(cache, MAX_CACHED_IMAGES)));
+  }
   return response;
+}
+
+// Keys come back in insertion order, so the oldest photos go first; workout photos are re-downloaded on the next launch.
+async function trimCache(cache, maxEntries) {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - maxEntries)).map(key => cache.delete(key)));
 }

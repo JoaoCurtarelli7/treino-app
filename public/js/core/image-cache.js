@@ -1,28 +1,31 @@
 // Shared with sw.js: photos live in their own cache so app updates never wipe them.
-export const IMAGE_CACHE = 'treino-images-v1';
+// v2: only the photos of the person's own workouts are downloaded ahead; bumping the name drops the old full-catalog cache.
+export const IMAGE_CACHE = 'treino-images-v2';
 const CONCURRENCY = 4;
 
-export const catalogImagePaths = catalog => catalog.flatMap(entry => [0, 1].map(frame => `img/${entry.id}_${frame}.jpg`));
+export const imagePaths = imageIds => [...new Set(imageIds)].flatMap(imageId => [0, 1].map(frame => `img/${imageId}_${frame}.jpg`));
 
 async function cachedSet(cache) {
   return new Set((await cache.keys()).map(request => new URL(request.url).pathname));
 }
 
-export async function imageCacheStatus(catalog) {
+const pathnameOf = path => new URL(path, location.href).pathname;
+
+export async function imageCacheStatus(imageIds) {
   if (!('caches' in window)) return null;
   const cache = await caches.open(IMAGE_CACHE);
   const cached = await cachedSet(cache);
-  const paths = catalogImagePaths(catalog);
-  return { cached: paths.filter(path => cached.has(new URL(path, location.href).pathname)).length, total: paths.length };
+  const paths = imagePaths(imageIds);
+  return { cached: paths.filter(path => cached.has(pathnameOf(path))).length, total: paths.length };
 }
 
-// Downloads every catalog photo once, in the background, so the gym's bad signal never matters.
-export async function warmImageCache(catalog, onProgress = () => {}) {
+// Downloads the given photos once, in the background, so the gym's bad signal never matters.
+export async function warmImageCache(imageIds, onProgress = () => {}) {
   if (!('caches' in window) || navigator.connection?.saveData) return;
   const cache = await caches.open(IMAGE_CACHE);
   const cached = await cachedSet(cache);
-  const paths = catalogImagePaths(catalog);
-  const missing = paths.filter(path => !cached.has(new URL(path, location.href).pathname));
+  const paths = imagePaths(imageIds);
+  const missing = paths.filter(path => !cached.has(pathnameOf(path)));
   let done = paths.length - missing.length;
 
   const worker = async () => {
