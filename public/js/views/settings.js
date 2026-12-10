@@ -1,6 +1,7 @@
 import { store, persist, normalizeData, createEmptyData, replaceData } from '../core/store.js';
 import { exportPhotos, importPhotos, loadPhotos } from '../core/photos.js';
-import { loadCatalog } from '../core/catalog.js';
+import { imageIdFor } from '../core/exercises.js';
+import { getWorkouts } from '../core/workouts.js';
 import { mergeData } from '../core/merge.js';
 import { imageCacheStatus, warmImageCache } from '../core/image-cache.js';
 import { escapeHtml, formatNumber, normalizeText } from '../core/format.js';
@@ -38,7 +39,7 @@ export function renderSettings() {
     <div class="panel">
       <h2>Fotos offline</h2>
       <p class="text-block" id="offline-status">${offlineStatusText()}</p>
-      <div class="finish" style="margin-top:12px"><button class="ghost" data-action="download-photos">Baixar todas as fotos agora</button></div>
+      <div class="finish" style="margin-top:12px"><button class="ghost" data-action="download-photos">Baixar fotos dos meus treinos</button></div>
     </div>
     <div class="panel">
       <h2>Backup</h2>
@@ -57,8 +58,9 @@ export function renderSettings() {
 
 function offlineStatusText() {
   const { status, downloading } = offlinePhotos;
-  if (!status) return 'As fotos são guardadas no iPhone automaticamente, pra funcionar sem internet na academia.';
-  const label = `${formatNumber(status.cached)} de ${formatNumber(status.total)} fotos salvas no iPhone`;
+  if (!status) return 'As fotos dos seus treinos ficam guardadas no iPhone, pra funcionar sem internet na academia. As outras baixam só quando você abre.';
+  if (!status.total) return 'Monte um treino e as fotos dos exercícios dele ficam guardadas no iPhone.';
+  const label = `${formatNumber(status.cached)} de ${formatNumber(status.total)} fotos dos seus treinos salvas no iPhone`;
   if (status.cached >= status.total) return `✅ ${label}.`;
   return downloading ? `⏳ Baixando… ${label}.` : `${label}. Abra o app com internet para completar.`;
 }
@@ -69,17 +71,21 @@ function updateOfflineStatus(status) {
   if (element) element.textContent = offlineStatusText();
 }
 
+const workoutImageIds = () => getWorkouts()
+  .flatMap(workout => workout.items.map(item => imageIdFor(item.exerciseId)))
+  .filter(Boolean);
+
 export async function syncOfflinePhotos() {
   if (offlinePhotos.downloading) return;
   try {
-    const catalog = await loadCatalog();
-    updateOfflineStatus(await imageCacheStatus(catalog));
+    const imageIds = workoutImageIds();
+    updateOfflineStatus(await imageCacheStatus(imageIds));
     if (!navigator.onLine) return;
     offlinePhotos.downloading = true;
-    await warmImageCache(catalog, updateOfflineStatus);
-    updateOfflineStatus(await imageCacheStatus(catalog));
+    await warmImageCache(imageIds, updateOfflineStatus);
+    updateOfflineStatus(await imageCacheStatus(imageIds));
   } catch {
-    // Catalog or Cache API unavailable: photos still load online.
+    // Cache API unavailable: photos still load online.
   } finally {
     offlinePhotos.downloading = false;
     const element = document.getElementById('offline-status');
