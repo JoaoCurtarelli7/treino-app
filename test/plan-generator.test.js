@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generatePlan, validatePlan, normalizeProfile, PlanError, GOALS, LEVELS, LOCATIONS } from '../public/js/core/plan-generator.js';
+import { generatePlan, validatePlan, normalizeProfile, planGaps, weeklySetsPerGroup, PlanError, GOALS, LEVELS, LOCATIONS, FOCUS_AREAS } from '../public/js/core/plan-generator.js';
 import { PLAN_MENU_BY_ID } from '../public/js/core/plan-menu.js';
 import { EXERCISES } from '../public/js/config/exercises.js';
 
@@ -73,4 +73,45 @@ test('every movement pattern only names exercises that are on the menu', async (
   const { PATTERNS } = await import('../public/js/core/plan-generator.js');
   const missing = Object.values(PATTERNS).flat().filter(id => !PLAN_MENU_BY_ID.has(id));
   assert.deepEqual(missing, []);
+});
+
+test('personal details are kept only when plausible', () => {
+  const profile = normalizeProfile({
+    sex: 'female', age: '28', weightKg: 64.4, heightCm: 'x', focus: ['glutes', 'wings', 'glutes'], limitations: '  dor  no joelho ', preferences: 42,
+  });
+  assert.deepEqual(profile, {
+    goal: 'hypertrophy', level: 'beginner', location: 'gym', daysPerWeek: 3, minutes: 60,
+    sex: 'female', age: 28, weightKg: 64, focus: ['glutes'], limitations: 'dor no joelho',
+  });
+});
+
+test('a priority gets more weekly sets, and glutes get a glute-dominant lift on lower days', () => {
+  const base = { goal: 'hypertrophy', level: 'intermediate', daysPerWeek: 4, minutes: 60 };
+  const balanced = weeklySetsPerGroup(validatePlan(generatePlan(base)));
+  const glutePlan = validatePlan(generatePlan({ ...base, focus: ['glutes'] }));
+  assert.ok(weeklySetsPerGroup(glutePlan).legs > balanced.legs);
+  glutePlan.days.filter(day => day.name.includes('Inferiores')).forEach(day =>
+    assert.ok(day.items.some(item => item.exerciseId === 'hipThrust'), day.name));
+});
+
+test('rules plans never leave a major muscle or a priority behind', () => {
+  for (const location of LOCATIONS) for (const days of [2, 3, 4, 5]) for (const focus of [[], ...FOCUS_AREAS.map(area => [area])]) {
+    const profile = { goal: 'hypertrophy', level: 'intermediate', daysPerWeek: days, location, focus };
+    const gaps = planGaps(validatePlan(generatePlan(profile)), profile).filter(gap => !gap.includes('prioridade') || location === 'gym');
+    assert.deepEqual(gaps, [], JSON.stringify(profile));
+  }
+});
+
+test('gaps name what the AI must fix', () => {
+  const plan = validatePlan({ name: 'x', days: [{ name: 'A', items: [
+    { exerciseId: 'squat', sets: 3, reps: '8', rest: 90 }, { exerciseId: 'legPress', sets: 3, reps: '8', rest: 90 }, { exerciseId: 'bench', sets: 3, reps: '8', rest: 90 },
+  ] }] });
+  assert.deepEqual(planGaps(plan, { focus: ['legs'] }), ['nenhuma série de costas na semana']);
+  assert.match(planGaps(plan, { focus: ['chest'] }).join(), /peito é prioridade/);
+  assert.match(planGaps(plan, { focus: ['back'] }).join(), /costas/);
+});
+
+test('older people keep moderate reps even when chasing strength', () => {
+  const plan = generatePlan({ goal: 'strength', level: 'intermediate', age: 67 });
+  plan.days.flatMap(day => day.items).forEach(item => assert.ok(!item.reps.startsWith('4'), item.reps));
 });

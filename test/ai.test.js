@@ -109,3 +109,23 @@ test('without an AI key the client is sent to the form', async () => {
   assert.equal(body.mode, 'form');
   await cleanupPlain();
 });
+
+test('personal details reach the plan call, with BMI worked out', async () => {
+  const { cookies } = await register();
+  script.push({ ...READY, profile: { ...READY.profile, sex: 'female', age: 31, weightKg: 70, heightCm: 165, focus: ['glutes'] } }, GOOD_PLAN, GOOD_PLAN);
+  await ask(cookies);
+  const planRequest = calls[1][1].content;
+  assert.match(planRequest, /"sex":"female"/);
+  assert.match(planRequest, /"bmi":25\.7/);
+  assert.match(calls[1][0].content, /Base científica/);
+});
+
+test('a plan that skips a major muscle gets one correction round, then is kept', async () => {
+  const { cookies } = await register();
+  const noBack = { ...GOOD_PLAN, days: [{ name: 'A', items: [item('squat'), item('bench'), item('legPress')] }] };
+  script.push(READY, noBack, noBack);
+  const body = (await ask(cookies)).json();
+  assert.equal(body.source, 'ai');
+  assert.match(calls[2].at(-1).content, /costas/);
+  assert.equal(calls.length, 3);
+});
