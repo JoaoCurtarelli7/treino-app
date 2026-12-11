@@ -1,6 +1,6 @@
 // App shell: network-first so every deploy shows up immediately, cache as offline fallback.
 // Photos: cache-first in a separate cache that app updates never wipe, capped so browsing the catalog never bloats the phone.
-const SHELL_CACHE = 'treino-shell-v14';
+const SHELL_CACHE = 'treino-shell-v15';
 const IMAGE_CACHE = 'treino-images-v2';
 // Each exercise has two ~15 KB frames: 300 entries keep around 4–5 MB.
 const MAX_CACHED_IMAGES = 300;
@@ -83,8 +83,9 @@ self.addEventListener('fetch', event => {
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   const isImage = url.pathname.includes('/img/') || url.hostname === 'raw.githubusercontent.com';
 
-  if (isImage) event.respondWith(cacheFirstImage(event, request));
-  else if (url.origin === self.location.origin) event.respondWith(networkFirst(request));
+  // Any failure inside the worker falls back to the plain network, so a worker bug can never blank the app.
+  if (isImage) event.respondWith(cacheFirstImage(request).catch(() => fetch(request)));
+  else if (url.origin === self.location.origin) event.respondWith(networkFirst(request).catch(() => fetch(request)));
 });
 
 async function networkFirst(request) {
@@ -99,13 +100,14 @@ async function networkFirst(request) {
   }
 }
 
-async function cacheFirstImage(event, request) {
+// Saving runs in the background: Safari throws if waitUntil is called after the handler has awaited something.
+async function cacheFirstImage(request) {
   const cache = await caches.open(IMAGE_CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok || response.type === 'opaque') {
-    event.waitUntil(cache.put(request, response.clone()).then(() => trimCache(cache, MAX_CACHED_IMAGES)));
+    cache.put(request, response.clone()).then(() => trimCache(cache, MAX_CACHED_IMAGES)).catch(() => {});
   }
   return response;
 }
