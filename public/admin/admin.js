@@ -35,7 +35,7 @@ async function call(method, path, body) {
 
 function showError(error) {
   if (error.status === 401) {
-    $main.innerHTML = '<div class="card"><h2>Entre na sua conta</h2><p class="muted">Faça login no app (Ajustes → Conta) e volte aqui.</p><p style="margin-top:12px"><a class="btn primary" href="../">Abrir o app</a></p></div>';
+    $main.innerHTML = '<div class="card"><h2>Entre na sua conta</h2><p class="muted">Faça login no app (Ajustes → Conta) e volte aqui.</p><p style="margin-top:12px"><a class="btn primary" href="/">Abrir o app</a></p></div>';
   } else if (error.status === 404) {
     $main.innerHTML = '<div class="card"><h2>Sem acesso</h2><p class="muted">Esta conta não é de administrador.</p></div>';
   } else {
