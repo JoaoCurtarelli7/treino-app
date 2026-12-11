@@ -1,5 +1,5 @@
 import { store, persist, normalizeData, createEmptyData, replaceData } from '../core/store.js';
-import { renderPlanPanel } from './billing.js';
+import { renderPlanPanel, renderAdminShortcut } from './billing.js';
 import { exportPhotos, importPhotos, loadPhotos } from '../core/photos.js';
 import { imageIdFor } from '../core/exercises.js';
 import { getWorkouts } from '../core/workouts.js';
@@ -22,6 +22,7 @@ export function renderSettings() {
   if (ui.editingWorkoutId) return renderPlanEditor(ui.editingWorkoutId);
   return `
     <header class="top"><h1>Ajustes</h1></header>
+    ${renderAdminShortcut()}
     <div class="panel">
       <h2>Perfil</h2>
       <button class="row-between link-row" data-action="open-profiles">
