@@ -28,6 +28,7 @@ import { installCoachingRefresh, isTrainerMode } from './core/coaching.js';
 import { coachingPanelActions, handleCoachingKeydown } from './views/coaching-panel.js';
 import { renderStudents, studentActions } from './views/students.js';
 import { aiCoachActions, handleCoachKeydown } from './views/ai-coach.js';
+import { billingActions, handleBillingReturn } from './views/billing.js';
 
 const $app = document.getElementById('app');
 const VIEWS = { train: renderTrain, progress: renderProgress, history: renderHistory, students: renderStudents, settings: renderSettings };
@@ -50,6 +51,7 @@ const actions = {
   ...coachingPanelActions,
   ...studentActions,
   ...aiCoachActions,
+  ...billingActions,
   ...planFieldActions,
   ...restActions,
   'close-sheet': () => closeSheet(),
@@ -116,6 +118,7 @@ async function boot() {
   registerServiceWorker();
   installSyncTriggers();
   installCoachingRefresh(changed => { if (changed) render(); });
+  handleBillingReturn();
   navigator.storage?.persist?.().catch(() => {});
   setTimeout(syncOfflinePhotos, 3000);
 }

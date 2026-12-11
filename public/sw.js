@@ -1,6 +1,6 @@
 // App shell: network-first so every deploy shows up immediately, cache as offline fallback.
 // Photos: cache-first in a separate cache that app updates never wipe, capped so browsing the catalog never bloats the phone.
-const SHELL_CACHE = 'treino-shell-v15';
+const SHELL_CACHE = 'treino-shell-v16';
 const IMAGE_CACHE = 'treino-images-v2';
 // Each exercise has two ~15 KB frames: 300 entries keep around 4–5 MB.
 const MAX_CACHED_IMAGES = 300;
@@ -44,6 +44,8 @@ const APP_SHELL = [
   "./js/ui/wake-lock.js",
   "./js/views/account.js",
   "./js/views/ai-coach.js",
+  "./js/views/billing.js",
+  "./js/core/billing.js",
   "./js/views/body-weight.js",
   "./js/views/cardio.js",
   "./js/views/coaching-panel.js",

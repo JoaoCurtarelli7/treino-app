@@ -13,10 +13,10 @@ const GREETING = 'Oi! Vou montar teu treino sob medida. Pra começar: qual teu o
 const FOCUS_OPTIONS = [['', 'Equilibrado'], ['glutes', 'Glúteos'], ['legs', 'Pernas'], ['chest', 'Peito'], ['back', 'Costas'], ['shoulders', 'Ombros'], ['arms', 'Braços']];
 const LETTER_PREFIX = /^[A-Z]\s*[·.\-–—:]\s*/;
 
-const chat = { messages: [], plan: null, notes: '', source: null, busy: false, mode: 'chat' };
+const chat = { messages: [], plan: null, notes: '', source: null, busy: false, mode: 'chat', upsell: false };
 
 function resetChat() {
-  Object.assign(chat, { messages: [], plan: null, notes: '', source: null, busy: false, mode: canSync() ? 'chat' : 'form' });
+  Object.assign(chat, { messages: [], plan: null, notes: '', source: null, busy: false, upsell: false, mode: canSync() ? 'chat' : 'form' });
 }
 
 const exerciseName = id => PLAN_MENU_BY_ID.get(id)?.name ?? id;
@@ -80,6 +80,7 @@ function renderSheet() {
   openSheet(`
     <div class="sheet-head"><h2>Montar treino</h2><button data-action="close-sheet">Fechar</button></div>
     ${notice}
+    ${chat.upsell ? '<div class="finish" style="margin-bottom:10px"><button class="ghost" data-action="open-plans" data-product="premium">Com o Premium o limite é bem maior</button></div>' : ''}
     <div class="coach-thread" id="coach-thread">${chat.mode === 'chat' || chat.messages.length ? renderMessages() : ''}${chat.mode === 'form' && !chat.plan ? renderForm() : ''}${chat.mode === 'form' && chat.plan ? renderPlan() : ''}</div>
     ${chat.mode === 'chat' ? `
       <div class="coach-input">
@@ -118,6 +119,8 @@ async function send() {
     if (answer.mode === 'form') chat.mode = 'form';
   } catch (error) {
     const quota = error instanceof ApiError && (error.status === 429);
+    // Only the daily allowance is worth an upgrade offer; a burst limit just needs a minute.
+    chat.upsell = quota && error.body?.error === 'ai_quota' && !error.body?.premium;
     chat.messages.push({
       role: 'assistant',
       content: quota ? 'Você chegou no limite de conversas de hoje. Responde aqui embaixo que eu monto pelo método padrão.' : 'Fiquei sem conexão. Monta pelo formulário aqui embaixo:',

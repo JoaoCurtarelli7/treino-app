@@ -46,6 +46,11 @@ export const api = {
   saveTrainerNote: (studentId, exerciseId, text) =>
     request('PUT', `/coach/students/${studentId}/notes/${encodeURIComponent(exerciseId)}`, { text }),
   endStudent: studentId => request('DELETE', `/coach/students/${studentId}`),
+  billing: () => request('GET', '/billing'),
+  checkout: (plan, method) => request('POST', '/billing/checkout', { plan, method }),
+  paymentStatus: paymentId => request('GET', `/billing/payments/${encodeURIComponent(paymentId)}`),
+  syncBilling: preapprovalId => request('POST', '/billing/sync', { preapprovalId }),
+  cancelSubscription: product => request('POST', '/billing/cancel', { product }),
   aiCoach: (messages, currentPlan) => request('POST', '/ai/coach', currentPlan ? { messages, currentPlan } : { messages }),
   getData: () => request('GET', '/data'),
   putData: (data, baseRevision) => request('PUT', '/data', { data, baseRevision }),

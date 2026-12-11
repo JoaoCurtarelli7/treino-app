@@ -1,7 +1,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTestApp } from './helpers.js';
-import { DAILY_AI_CALLS } from '../server/routes/ai.js';
+import { AI_DAILY_CALLS } from '../server/lib/billing.js';
 
 // Scripted model: each call takes the next answer (or throws it, when it's an Error).
 const script = [];
@@ -86,12 +86,25 @@ test('the current plan travels to the model when the user asks for an adjustment
   assert.match(calls[1][1].content, /troca o supino por flexão/);
 });
 
+const todayDate = () => new Date(new Date().toISOString().slice(0, 10));
+
 test('daily quota per account', async () => {
   const { cookies, user } = await register();
-  await app.db.aiUsage.create({ data: { userId: user.id, day: new Date(new Date().toISOString().slice(0, 10)), count: DAILY_AI_CALLS } });
+  await app.db.aiUsage.create({ data: { userId: user.id, day: todayDate(), count: AI_DAILY_CALLS.free } });
   const response = await ask(cookies);
   assert.equal(response.statusCode, 429);
+  assert.deepEqual(response.json(), { error: 'ai_quota', limit: AI_DAILY_CALLS.free, premium: false });
   assert.equal(calls.length, 0, 'no model call once the quota is gone');
+});
+
+test('Premium raises the daily quota', async () => {
+  const { cookies, user } = await register();
+  await app.db.subscription.create({ data: {
+    userId: user.id, product: 'premium', plan: 'premium', status: 'active', method: 'pix', currentPeriodEnd: new Date(Date.now() + 86_400_000),
+  } });
+  await app.db.aiUsage.create({ data: { userId: user.id, day: todayDate(), count: AI_DAILY_CALLS.free } });
+  script.push({ reply: 'Quantos dias?', profile: {}, ready: false });
+  assert.equal((await ask(cookies)).statusCode, 200);
 });
 
 test('requires an account and refuses forged system messages', async () => {

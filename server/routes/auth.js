@@ -4,6 +4,7 @@ import { createToken, hashToken } from '../lib/tokens.js';
 import { appBaseUrl } from '../lib/mailer.js';
 import { passwordResetEmail } from '../lib/emails.js';
 import { isUniqueViolation } from '../db.js';
+import { isAdminEmail } from '../lib/admin.js';
 
 const RESET_MINUTES = 30;
 
@@ -30,6 +31,7 @@ const emailRateLimit = { rateLimit: { max: 5, timeWindow: '1 minute' } };
 const normalizeEmail = value => value.trim().toLowerCase();
 export const publicUser = user => ({
   id: user.id, name: user.name, email: user.email, isTrainer: user.isTrainer, inviteCode: user.inviteCode,
+  isAdmin: isAdminEmail(user.email),
 });
 
 export default async function authRoutes(app) {
@@ -56,6 +58,8 @@ export default async function authRoutes(app) {
     if (!(await verifyPassword(request.body.password, user.passwordHash))) {
       return reply.code(401).send({ error: 'invalid_credentials' });
     }
+    // Only after the password check, so a blocked account can't be discovered by guessing.
+    if (user.blockedAt) return reply.code(403).send({ error: 'blocked' });
     await startSession(app.db, reply, user.id);
     return { user: publicUser(user) };
   });

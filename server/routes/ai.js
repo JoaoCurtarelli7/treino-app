@@ -1,9 +1,7 @@
 import { INTERVIEW_PROMPT, PLAN_PROMPT, planRequest } from '../lib/coach-prompts.js';
+import { entitlementsOf } from '../lib/billing.js';
 import { generatePlan, normalizeProfile, validatePlan, planGaps, PlanError } from '../../public/js/core/plan-generator.js';
 
-// Per account per day. Each message costs one or two model calls; this keeps a single user from eating the
-// whole free quota of the provider while still allowing a long conversation and a few adjustments.
-export const DAILY_AI_CALLS = 40;
 const MAX_MESSAGES = 24;
 
 const coachSchema = {
@@ -33,16 +31,24 @@ const cleanProfile = profile => (profile && typeof profile === 'object' && !Arra
 export default async function aiRoutes(app) {
   app.addHook('preHandler', app.requireAuth);
 
-  /** Counts `calls` against today's allowance; false when it would go over. */
+  /** Counts `calls` against today's allowance (bigger with Premium); false when it would go over. */
   async function spend(userId, calls) {
     const day = today();
-    const usage = await app.db.aiUsage.upsert({
-      where: { userId_day: { userId, day } },
-      create: { userId, day, count: calls },
-      update: { count: { increment: calls } },
-    });
-    return usage.count <= DAILY_AI_CALLS;
+    const [usage, { aiDailyCalls }] = await Promise.all([
+      app.db.aiUsage.upsert({
+        where: { userId_day: { userId, day } },
+        create: { userId, day, count: calls },
+        update: { count: { increment: calls } },
+      }),
+      entitlementsOf(app.db, userId),
+    ]);
+    return usage.count <= aiDailyCalls;
   }
+
+  const quotaExceeded = async (request, reply) => {
+    const { premium, aiDailyCalls } = await entitlementsOf(app.db, request.user.id);
+    return reply.code(429).send({ error: 'ai_quota', limit: aiDailyCalls, premium });
+  };
 
   async function buildPlan({ profile, messages, currentPlan }) {
     const userMessages = messages.filter(message => message.role === 'user').map(message => message.content);
@@ -75,7 +81,7 @@ export default async function aiRoutes(app) {
   app.post('/coach', { schema: coachSchema, config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (request, reply) => {
     const { messages, currentPlan } = request.body;
     if (!app.llm.isConfigured) return { reply: FALLBACK_REPLY, plan: null, mode: 'form' };
-    if (!(await spend(request.user.id, 1))) return reply.code(429).send({ error: 'ai_quota' });
+    if (!(await spend(request.user.id, 1))) return quotaExceeded(request, reply);
 
     let interview;
     try {
@@ -90,7 +96,7 @@ export default async function aiRoutes(app) {
     if (!interview.ready) return { reply: replyText, profile, plan: null, mode: 'chat' };
 
     // Building the plan is the expensive call; it only happens once the interview is complete.
-    if (!(await spend(request.user.id, 1))) return reply.code(429).send({ error: 'ai_quota' });
+    if (!(await spend(request.user.id, 1))) return quotaExceeded(request, reply);
     try {
       const { plan, notes } = await buildPlan({ profile, messages, currentPlan });
       return { reply: replyText, notes, profile, plan, source: 'ai', mode: 'chat' };

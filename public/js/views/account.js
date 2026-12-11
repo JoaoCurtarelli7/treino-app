@@ -11,6 +11,7 @@ const RESET_HASH = /^#reset=([\w-]{20,100})$/;
 const ERROR_MESSAGES = {
   email_taken: 'Esse e-mail já tem conta. Entre com ele.',
   invalid_credentials: 'Senha incorreta.',
+  blocked: 'Essa conta está bloqueada. Fale com o suporte.',
   invalid_token: 'Esse link expirou ou já foi usado. Peça outro.',
   invalid_request: `Confira os dados. A senha precisa de pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
 };
