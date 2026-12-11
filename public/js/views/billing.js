@@ -65,21 +65,25 @@ function trainerBlock(state) {
     </div>`;
 }
 
+/** Shortcut to the admin panel, only for admin accounts; the server still checks every admin request. */
+export function renderAdminShortcut() {
+  if (!canSync() || !currentLink().user.isAdmin) return '';
+  return '<a class="admin-shortcut" href="/admin/"><span><strong>Painel admin</strong><br><span class="muted">Usuários, assinaturas e receita</span></span><span aria-hidden="true">›</span></a>';
+}
+
 /** Plan panel in Settings. Renders from cache and refreshes in the background. */
 export function renderPlanPanel() {
   if (!canSync()) return '';
   const user = currentLink().user;
   const state = billingState();
   refreshBilling().then(fresh => { if (fresh !== state) render(); }).catch(() => {});
-  const adminLink = user.isAdmin ? '<a class="row-between link-row" href="/admin/" style="border-bottom:0"><span>Painel admin</span><span class="muted">›</span></a>' : '';
-  if (!state) return `<div class="panel"><h2>Plano</h2><p class="text-block muted">Carregando…</p>${adminLink}</div>`;
+  if (!state) return '<div class="panel"><h2>Plano</h2><p class="text-block muted">Carregando…</p></div>';
   return `
     <div class="panel">
       <h2>Plano</h2>
       ${premiumBlock(state)}
       ${user.isTrainer ? trainerBlock(state) : ''}
       ${state.ready ? '' : '<p class="text-block muted" style="margin-top:10px">Pagamentos ainda não estão disponíveis.</p>'}
-      ${adminLink}
     </div>`;
 }
 

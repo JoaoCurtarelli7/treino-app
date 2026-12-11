@@ -78,7 +78,7 @@ export async function refreshCoaching() {
   try {
     const [{ user }, { coaching }] = await Promise.all([api.me(), api.getCoaching()]);
     const before = JSON.stringify([currentLink().user, readState()]);
-    updateLinkedUser({ name: user.name, isTrainer: user.isTrainer, inviteCode: user.inviteCode });
+    updateLinkedUser({ name: user.name, isTrainer: user.isTrainer, inviteCode: user.inviteCode, isAdmin: user.isAdmin });
     writeState(coaching ? { trainerName: coaching.trainer.name, since: coaching.since, notes: coaching.notes } : null);
     const workoutsChanged = applyWorkouts(coaching?.workouts ?? []);
     if (workoutsChanged) persist();

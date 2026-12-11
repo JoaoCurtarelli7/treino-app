@@ -399,3 +399,5 @@ body.onboarding-mode .tabbar { display: none; }
 .pix-qr { width: min(240px, 70vw); aspect-ratio: 1; justify-self: center; background: #fff; border-radius: 14px; padding: 10px; image-rendering: pixelated; }
 .pix-box textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; word-break: break-all; }
 .ghost-link { display: block; text-align: center; padding: 13px; border-radius: 14px; font-weight: 600; color: var(--muted); background: var(--surface); text-decoration: none; }
+.admin-shortcut { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 14px 18px; margin-bottom: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--accent); color: var(--text); text-decoration: none; }
+.admin-shortcut > span:last-child { color: var(--accent); font-size: 24px; }
