@@ -27,6 +27,10 @@ export async function readSession(db, request, reply) {
   if (!token) return null;
   const session = await db.session.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } });
   if (!session) return null;
+  if (session.user.blockedAt) {
+    await endAllSessions(db, session.userId);
+    return null;
+  }
   if (session.expiresAt <= new Date()) {
     await db.session.delete({ where: { id: session.id } }).catch(() => {});
     return null;

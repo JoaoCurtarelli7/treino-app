@@ -1,5 +1,6 @@
 import { activeCoachingOfStudent, normalizeInviteCode, publicWorkout, notesMap } from '../lib/coaching.js';
 import { anamnesisSchema } from './schemas.js';
+import { entitlementsOf } from '../lib/billing.js';
 
 const joinSchema = {
   body: {
@@ -38,6 +39,13 @@ export default async function coachingRoutes(app) {
 
     const current = await activeCoachingOfStudent(app.db, request.user.id);
     if (current && current.trainerId !== trainer.id) return reply.code(409).send({ error: 'already_coached' });
+    if (!current) {
+      const [{ maxStudents }, students] = await Promise.all([
+        entitlementsOf(app.db, trainer.id),
+        app.db.coaching.count({ where: { trainerId: trainer.id, endedAt: null } }),
+      ]);
+      if (students >= maxStudents) return reply.code(403).send({ error: 'trainer_full' });
+    }
     const coaching = current ?? await app.db.coaching.create({
       data: { trainerId: trainer.id, studentId: request.user.id }, include: { trainer: true },
     });

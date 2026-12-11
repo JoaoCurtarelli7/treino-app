@@ -12,6 +12,7 @@ const JOIN_ERRORS = {
   invalid_code: 'Código não encontrado. Confira com seu personal.',
   already_coached: 'Você já tem um personal. Desvincule antes de trocar.',
   self_coaching: 'Esse é o seu próprio código.',
+  trainer_full: 'Seu personal chegou no limite de alunos do plano dele. Avise ele pra liberar mais vagas.',
 };
 
 function requestError(error, messages = {}) {

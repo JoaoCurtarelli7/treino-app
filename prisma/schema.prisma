@@ -14,6 +14,8 @@ model User {
   isTrainer    Boolean       @default(false) @map("is_trainer")
   // Code a trainer shares with students to link up; rotating it invalidates the old one.
   inviteCode   String?       @unique @map("invite_code")
+  // Set by an admin: the account can't log in and every session is dropped.
+  blockedAt    DateTime?     @map("blocked_at")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
   sessions       Session[]
@@ -23,6 +25,9 @@ model User {
   coachingAsStudent Coaching[] @relation("student")
   anamnesis         Anamnesis?
   aiUsage           AiUsage[]
+  subscriptions     Subscription[]
+  payments          Payment[]
+  adminActions      AdminAction[] @relation("adminTarget")
 
   @@map("users")
 }
@@ -127,4 +132,60 @@ model AiUsage {
 
   @@id([userId, day])
   @@map("ai_usage")
+}
+
+// One row per user and product ("trainer" or "premium"). Access lasts until currentPeriodEnd; approved
+// payments push it forward, so a cancelled plan keeps working until the paid month ends.
+model Subscription {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  product          String
+  plan             String
+  status           String
+  method           String
+  currentPeriodEnd DateTime? @map("current_period_end")
+  // Mercado Pago recurring card authorization (preapproval), when paying by card.
+  mpPreapprovalId  String?   @unique @map("mp_preapproval_id")
+  canceledAt       DateTime? @map("canceled_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, product])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+// Every charge, Pix or card. mpPaymentId is unique, so a webhook delivered twice never grants time twice.
+model Payment {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  plan        String
+  method      String
+  amountCents Int       @map("amount_cents")
+  status      String
+  mpPaymentId String?   @unique @map("mp_payment_id")
+  pixQrCode   String?   @map("pix_qr_code")
+  expiresAt   DateTime? @map("expires_at")
+  paidAt      DateTime? @map("paid_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status, paidAt])
+  @@map("payments")
+}
+
+// Audit trail of what admins did to accounts (grants, revokes, blocks).
+model AdminAction {
+  id           String   @id @default(uuid()) @db.Uuid
+  adminEmail   String   @map("admin_email")
+  targetUserId String   @map("target_user_id") @db.Uuid
+  action       String
+  details      Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+  target       User     @relation("adminTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([targetUserId])
+  @@map("admin_actions")
 }

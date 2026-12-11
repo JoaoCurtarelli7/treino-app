@@ -1,4 +1,5 @@
 import { store, persist, normalizeData, createEmptyData, replaceData } from '../core/store.js';
+import { renderPlanPanel } from './billing.js';
 import { exportPhotos, importPhotos, loadPhotos } from '../core/photos.js';
 import { imageIdFor } from '../core/exercises.js';
 import { getWorkouts } from '../core/workouts.js';
@@ -34,6 +35,7 @@ export function renderSettings() {
       </div>
     </div>
     ${renderAccountPanel()}
+    ${renderPlanPanel()}
     ${renderCoachingPanels()}
     ${renderWorkoutListPanel()}
     <div class="panel">

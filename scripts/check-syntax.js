@@ -3,7 +3,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const ROOTS = ['public/js', 'public/sw.js', 'server', 'api', 'scripts'];
+const ROOTS = ['public/js', 'public/admin', 'public/sw.js', 'server', 'api', 'scripts'];
 
 const listJs = path => (statSync(path).isDirectory()
   ? readdirSync(path).flatMap(entry => listJs(join(path, entry)))

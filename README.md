@@ -61,3 +61,30 @@ npm test                    # usa o DATABASE_URL do .env (use um banco descartá
 4. Push na `main` publica. O `vercel.json` serve `public/` e manda `/api/*` para a função.
 
 Plano Hobby da Vercel é só para uso não comercial: ok para desenvolver e testar; ao cobrar de clientes, migrar para o Pro ou mover o front.
+
+## Pagamentos (Mercado Pago) e admin
+
+Planos e preços ficam em `server/lib/billing.js` (o cliente nunca manda valor):
+
+| Plano | Preço | Libera |
+|---|---|---|
+| Grátis | — | personal com até 3 alunos, 15 chamadas de IA/dia |
+| `premium` | R$ 9,90/mês | 80 chamadas de IA/dia |
+| `trainer_15` | R$ 24,90/mês | personal com até 15 alunos |
+| `trainer_unlimited` | R$ 39,90/mês | personal sem limite de alunos |
+
+- **Pix**: `POST /api/billing/checkout` gera a cobrança (30 min); o app consulta `GET /api/billing/payments/:id` até aprovar. Cada Pix aprovado soma 30 dias.
+- **Cartão**: assinatura recorrente do Mercado Pago (preapproval). A pessoa confirma o cartão na página do MP e volta para `/?billing=return`.
+- **Webhook**: `POST /api/billing/webhook`, com assinatura `x-signature` validada quando `MP_WEBHOOK_SECRET` existe. O conteúdo do webhook nunca é confiado: o servidor relê o pagamento na API do MP, e o id do pagamento é único (webhook repetido não dá mês em dobro).
+- Acesso vale até `current_period_end` + 3 dias de tolerância. Cancelar só para a renovação.
+
+Painel admin em `/admin/`, para os e-mails em `ADMIN_EMAILS`. Mostra receita, assinantes, cadastros e uso; permite liberar ou revogar plano e bloquear conta, tudo registrado em `admin_actions`.
+
+Variáveis (Vercel → Environment Variables):
+
+| Variável | O que é |
+|---|---|
+| `MP_ACCESS_TOKEN` | Access Token de produção do Mercado Pago (Suas integrações → Credenciais) |
+| `MP_WEBHOOK_SECRET` | Assinatura secreta do webhook (Suas integrações → Webhooks) |
+| `ADMIN_EMAILS` | e-mails de admin, separados por vírgula |
+| `APP_URL` | URL pública do app, usada no retorno do checkout e no webhook |
