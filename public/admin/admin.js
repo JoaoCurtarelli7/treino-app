@@ -71,8 +71,8 @@ async function renderOverview() {
     .map(([plan, count]) => `<tr><td>${escapeHtml(PLAN_NAMES[plan] ?? plan)}</td><td class="num">${number(count)}</td></tr>`).join('');
   const payments = data.recentPayments.length
     ? data.recentPayments.map(payment => `
-        <tr><td>${dateTime(payment.paidAt)}</td><td>${escapeHtml(payment.user)}</td><td>${escapeHtml(PLAN_NAMES[payment.plan] ?? payment.plan)}</td>
-        <td>${escapeHtml(METHOD_NAMES[payment.method] ?? payment.method)}</td><td class="num">${money(payment.amountCents)}</td></tr>`).join('')
+        <tr><td data-label="Data">${dateTime(payment.paidAt)}</td><td data-label="Usuário" class="wrap">${escapeHtml(payment.user)}</td><td data-label="Plano">${escapeHtml(PLAN_NAMES[payment.plan] ?? payment.plan)}</td>
+        <td data-label="Forma">${escapeHtml(METHOD_NAMES[payment.method] ?? payment.method)}</td><td data-label="Valor" class="num">${money(payment.amountCents)}</td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">Nenhum pagamento ainda.</td></tr>';
 
   $main.innerHTML = `
@@ -94,7 +94,7 @@ async function renderOverview() {
     </section>
     <section class="card">
       <h2>Últimos pagamentos</h2>
-      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Usuário</th><th>Plano</th><th>Forma</th><th class="num">Valor</th></tr></thead><tbody>${payments}</tbody></table></div>
+      <div class="table-wrap"><table class="stack"><thead><tr><th>Data</th><th>Usuário</th><th>Plano</th><th>Forma</th><th class="num">Valor</th></tr></thead><tbody>${payments}</tbody></table></div>
     </section>`;
 }
 
@@ -109,10 +109,10 @@ async function renderUsers() {
   const rows = data.users.length
     ? data.users.map(user => `
         <tr class="clickable" data-user="${escapeHtml(user.id)}" tabindex="0">
-          <td><strong>${escapeHtml(user.name)}</strong><br><span class="muted">${escapeHtml(user.email)}</span></td>
-          <td>${subscriptionPills(user.subscriptions)}${user.blocked ? '<span class="pill bad">Bloqueado</span>' : ''}</td>
-          <td class="num">${user.isTrainer ? number(user.students) : '–'}</td>
-          <td>${date(user.createdAt)}</td>
+          <td class="user-cell wrap"><strong>${escapeHtml(user.name)}</strong><br><span class="muted">${escapeHtml(user.email)}</span></td>
+          <td data-label="Plano"><span>${subscriptionPills(user.subscriptions)}${user.blocked ? '<span class="pill bad">Bloqueado</span>' : ''}</span></td>
+          <td data-label="Alunos" class="num">${user.isTrainer ? number(user.students) : '–'}</td>
+          <td data-label="Desde">${date(user.createdAt)}</td>
         </tr>`).join('')
     : '<tr><td colspan="4" class="empty">Ninguém encontrado.</td></tr>';
 
@@ -122,7 +122,7 @@ async function renderUsers() {
       <button class="btn primary" type="submit">Buscar</button>
     </form>
     <section class="card">
-      <div class="table-wrap"><table>
+      <div class="table-wrap"><table class="stack">
         <thead><tr><th>Usuário</th><th>Plano</th><th class="num">Alunos</th><th>Desde</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
@@ -138,16 +138,16 @@ function renderUserDialog(detail) {
   const { user } = detail;
   const subscriptions = detail.subscriptions.length
     ? detail.subscriptions.map(subscription => `
-        <tr><td>${escapeHtml(PLAN_NAMES[subscription.plan] ?? subscription.plan)}</td><td>${escapeHtml(METHOD_NAMES[subscription.method] ?? subscription.method)}</td>
-        <td>${subscription.active ? '<span class="pill on">Ativo</span>' : '<span class="pill">Inativo</span>'} ${escapeHtml(statusName(subscription.status))}</td>
-        <td>${date(subscription.currentPeriodEnd)}</td>
-        <td>${subscription.active ? `<button class="btn danger" data-revoke="${escapeHtml(subscription.product)}">Revogar</button>` : ''}</td></tr>`).join('')
+        <tr><td data-label="Plano">${escapeHtml(PLAN_NAMES[subscription.plan] ?? subscription.plan)}</td><td data-label="Forma">${escapeHtml(METHOD_NAMES[subscription.method] ?? subscription.method)}</td>
+        <td data-label="Status"><span>${subscription.active ? '<span class="pill on">Ativo</span>' : '<span class="pill">Inativo</span>'} ${escapeHtml(statusName(subscription.status))}</span></td>
+        <td data-label="Até">${date(subscription.currentPeriodEnd)}</td>
+        <td class="cell-action">${subscription.active ? `<button class="btn danger" data-revoke="${escapeHtml(subscription.product)}">Revogar</button>` : ''}</td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">Nenhum plano.</td></tr>';
   const payments = detail.payments.length
-    ? detail.payments.map(payment => `<tr><td>${dateTime(payment.paidAt ?? payment.createdAt)}</td><td>${escapeHtml(PLAN_NAMES[payment.plan] ?? payment.plan)}</td><td>${escapeHtml(METHOD_NAMES[payment.method] ?? payment.method)}</td><td>${escapeHtml(statusName(payment.status))}</td><td class="num">${money(payment.amountCents)}</td></tr>`).join('')
+    ? detail.payments.map(payment => `<tr><td data-label="Data">${dateTime(payment.paidAt ?? payment.createdAt)}</td><td data-label="Plano">${escapeHtml(PLAN_NAMES[payment.plan] ?? payment.plan)}</td><td data-label="Forma">${escapeHtml(METHOD_NAMES[payment.method] ?? payment.method)}</td><td data-label="Status">${escapeHtml(statusName(payment.status))}</td><td data-label="Valor" class="num">${money(payment.amountCents)}</td></tr>`).join('')
     : '<tr><td colspan="5" class="empty">Nenhum pagamento.</td></tr>';
   const actions = detail.actions.length
-    ? detail.actions.map(action => `<tr><td>${dateTime(action.at)}</td><td>${escapeHtml(ACTION_NAMES[action.action] ?? action.action)}${action.details?.plan ? ` · ${escapeHtml(PLAN_NAMES[action.details.plan] ?? action.details.plan)}` : ''}${action.details?.days ? ` · ${number(action.details.days)} dias` : ''}</td><td class="muted">${escapeHtml(action.by)}</td></tr>`).join('')
+    ? detail.actions.map(action => `<tr><td data-label="Quando">${dateTime(action.at)}</td><td data-label="Ação">${escapeHtml(ACTION_NAMES[action.action] ?? action.action)}${action.details?.plan ? ` · ${escapeHtml(PLAN_NAMES[action.details.plan] ?? action.details.plan)}` : ''}${action.details?.days ? ` · ${number(action.details.days)} dias` : ''}</td><td data-label="Quem" class="muted wrap">${escapeHtml(action.by)}</td></tr>`).join('')
     : '<tr><td colspan="3" class="empty">Nada ainda.</td></tr>';
 
   $dialog.innerHTML = `
@@ -158,7 +158,7 @@ function renderUserDialog(detail) {
     <div class="dialog-body">
       <section>
         <h3>Planos</h3>
-        <div class="table-wrap"><table><thead><tr><th>Plano</th><th>Forma</th><th>Status</th><th>Até</th><th></th></tr></thead><tbody>${subscriptions}</tbody></table></div>
+        <div class="table-wrap"><table class="stack"><thead><tr><th>Plano</th><th>Forma</th><th>Status</th><th>Até</th><th></th></tr></thead><tbody>${subscriptions}</tbody></table></div>
       </section>
       <section>
         <h3>Liberar plano</h3>
@@ -178,11 +178,11 @@ function renderUserDialog(detail) {
       </section>
       <section>
         <h3>Pagamentos</h3>
-        <div class="table-wrap"><table><thead><tr><th>Data</th><th>Plano</th><th>Forma</th><th>Status</th><th class="num">Valor</th></tr></thead><tbody>${payments}</tbody></table></div>
+        <div class="table-wrap"><table class="stack"><thead><tr><th>Data</th><th>Plano</th><th>Forma</th><th>Status</th><th class="num">Valor</th></tr></thead><tbody>${payments}</tbody></table></div>
       </section>
       <section>
         <h3>Histórico de ações</h3>
-        <div class="table-wrap"><table><thead><tr><th>Quando</th><th>Ação</th><th>Quem</th></tr></thead><tbody>${actions}</tbody></table></div>
+        <div class="table-wrap"><table class="stack"><thead><tr><th>Quando</th><th>Ação</th><th>Quem</th></tr></thead><tbody>${actions}</tbody></table></div>
       </section>
     </div>`;
 }
