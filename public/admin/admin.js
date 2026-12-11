@@ -35,9 +35,18 @@ async function call(method, path, body) {
 
 function showError(error) {
   if (error.status === 401) {
-    $main.innerHTML = '<div class="card"><h2>Entre na sua conta</h2><p class="muted">Faça login no app (Ajustes → Conta) e volte aqui.</p><p style="margin-top:12px"><a class="btn primary" href="/">Abrir o app</a></p></div>';
+    $main.innerHTML = `
+      <form class="card login" id="login-form">
+        <h2>Entrar no painel</h2>
+        <p class="muted">Use o e-mail e a senha da sua conta do app.</p>
+        <label class="field"><span>E-mail</span><input class="input" id="login-email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Senha</span><input class="input" id="login-password" type="password" autocomplete="current-password" required></label>
+        <p class="muted" id="login-error" role="alert"></p>
+        <button class="btn primary" type="submit">Entrar</button>
+      </form>`;
+    document.getElementById('login-email').focus();
   } else if (error.status === 404) {
-    $main.innerHTML = '<div class="card"><h2>Sem acesso</h2><p class="muted">Esta conta não é de administrador.</p></div>';
+    $main.innerHTML = '<div class="card"><h2>Sem acesso</h2><p class="muted">Você entrou, mas esta conta não é de administrador. O e-mail dela precisa estar em ADMIN_EMAILS na Vercel.</p><p style="margin-top:12px"><button class="btn" id="logout">Sair e usar outra conta</button></p></div>';
   } else {
     $main.innerHTML = '<div class="card"><h2>Não deu pra carregar</h2><p class="muted">Confira a conexão e tente de novo.</p></div>';
   }
@@ -227,6 +236,9 @@ document.addEventListener('click', event => {
   if (revoke) return act('/revoke', { product: revoke.dataset.revoke }, 'Revogar o plano agora? O acesso termina na hora e a renovação no cartão é cancelada.');
   if (event.target.closest('[data-block]')) return act('/block', null, 'Bloquear esta conta? A pessoa sai de todos os aparelhos e não consegue entrar.');
   if (event.target.closest('[data-unblock]')) return act('/unblock');
+  if (event.target.closest('#logout')) {
+    return fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(() => show(view.name));
+  }
   return undefined;
 });
 
@@ -235,9 +247,36 @@ document.addEventListener('keydown', event => {
   if (row && event.key === 'Enter') openUser(row.dataset.user);
 });
 
+const LOGIN_ERRORS = { 401: 'E-mail ou senha incorretos.', 403: 'Essa conta está bloqueada.', 429: 'Muitas tentativas. Espere um minuto.' };
+
+// Same login as the app: it sets the session cookie, so the app and the panel stay logged in together.
+async function login(form) {
+  const button = form.querySelector('button');
+  const $error = document.getElementById('login-error');
+  button.disabled = true;
+  $error.textContent = '';
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-password').value }),
+    });
+    if (!response.ok) {
+      $error.textContent = LOGIN_ERRORS[response.status] ?? 'Não deu pra entrar. Tente de novo.';
+      return;
+    }
+    show(view.name);
+  } catch {
+    $error.textContent = 'Sem conexão. Tente de novo.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
 document.addEventListener('submit', event => {
   event.preventDefault();
-  if (event.target.id === 'search-form') {
+  if (event.target.id === 'login-form') {
+    login(event.target);
+  } else if (event.target.id === 'search-form') {
     view.query = document.getElementById('search').value.trim();
     view.page = 1;
     show('users');
